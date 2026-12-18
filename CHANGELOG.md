@@ -5,6 +5,7 @@
 ### Security
 - dnspython 2.9.2 (was 2.8.0), fixing excessive CPU use in `dns.name.from_wire_parser()` (high; Dependabot #37).
   It comes in through pydantic's `email` extra.
+- httpx2 2.18.0 (was 2.16.0), with httpcore2 2.18.0 (SNYK-PYTHON-HTTPX2-23745948). It comes in through fastmcp.
 
 ### Changed
 - **Python 3.11 or newer is required.** dnspython 2.9 dropped 3.10, which reached end-of-life in October 2026.
