@@ -155,7 +155,7 @@ Copy `.env.example` to `.env` and set:
 - HTTP: `greymatter-mcp --transport http --port 8765`
 
 Behind a reverse proxy or tunnel: when bound to `127.0.0.1` or `localhost`, the HTTP server
-(fastmcp 4.2.9+) answers `421` to requests whose `Host` or `Origin` names another host. List
+(fastmcp 4.2.9+) answers `421` when the `Host` names another host (`403` for a foreign `Origin`). List
 the public hostname in `FASTMCP_HTTP_ALLOWED_HOSTS` as a JSON list, e.g.
 `FASTMCP_HTTP_ALLOWED_HOSTS='["mcp.example.com"]'`.
 

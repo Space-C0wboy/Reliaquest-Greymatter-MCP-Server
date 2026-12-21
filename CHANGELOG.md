@@ -4,12 +4,12 @@
 
 ### Security
 - dnspython 2.9.2 (was 2.8.0), fixing excessive CPU use in `dns.name.from_wire_parser()` (high; Dependabot #37).
-  It comes in through pydantic's `email` extra.
+  It comes in through email-validator (fastmcp-slim's `client` extra).
 - httpx2 2.18.0 (was 2.16.0), with httpcore2 2.18.0 (SNYK-PYTHON-HTTPX2-23745948). It comes in through fastmcp.
 
 ### Changed
 - fastmcp 4.2.9 or newer is required (locked at 4.2.10). Its HTTP server, bound to `127.0.0.1` by default,
-  now answers `421` to requests whose `Host` or `Origin` names another host; behind a proxy or tunnel, list
+  now answers `421` when the `Host` names another host (`403` for a foreign `Origin`); behind a proxy or tunnel, list
   the hostname in `FASTMCP_HTTP_ALLOWED_HOSTS` (see the README).
 - **Python 3.11 or newer is required.** dnspython 2.9 dropped 3.10, which reached end-of-life in October 2026.
   CI now tests 3.11 and 3.12.
