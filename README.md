@@ -154,6 +154,11 @@ Copy `.env.example` to `.env` and set:
 - stdio (default): `uv run greymatter-mcp` (or just `greymatter-mcp` if installed as a tool)
 - HTTP: `greymatter-mcp --transport http --port 8765`
 
+Behind a reverse proxy or tunnel: when bound to `127.0.0.1` or `localhost`, the HTTP server
+(fastmcp 4.2.9+) answers `421` when the `Host` names another host (`403` for a foreign `Origin`). List
+the public hostname in `FASTMCP_HTTP_ALLOWED_HOSTS` as a JSON list, e.g.
+`FASTMCP_HTTP_ALLOWED_HOSTS='["mcp.example.com"]'`.
+
 ## Read-only mode
 
 Set `GREYMATTER_READ_ONLY=true` to run the server safely against production. In this mode:
