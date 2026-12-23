@@ -15,42 +15,57 @@ from typing import Any
 _SECRET_NAME = re.compile(
     r"""
     ^pass$
-    | (?: password(?:[\W_]?hash)? | passwd | passphrase | pwd | secret | credentials?
+    | (?: passwords?(?:[\W_]?hash)? | passwd | passphrase | passcode | otp | pwd | secrets? | credentials?
         | (?<!page)(?<!page_)(?<!next)(?<!next_)(?<!continuation)(?<!continuation_)tokens?
         | authorization(?:[\W_]?header)? | bearer | cookies?
         | (?:token|secret|authentication)[\W_]?value
-        | (?:api|access|private|ssh|signing|encryption|secret)[\W_]?keys? | api[\W_]?key[\W_]?by[\W_]?id
+        | (?:api|access|private|ssh|signing|encryption|secret)[\W_]?keys?
         | password[\W_]?(?:reset[\W_]?)?link
       )$
     """,
     re.IGNORECASE | re.VERBOSE,
 )
+# createApiKey, apiKeyById, regenerateApiKeyForUser: whatever returns an API key object.
+_API_KEY_OBJECT = re.compile(r"api[\W_]?key", re.IGNORECASE)
+# A label is one word or a header name; "Leaked credentials" is a title, and its value is data.
+_LABEL = re.compile(r"[\w.-]+")
 # Where an object with a secret name (apiKey, generatePasswordLink, ...) holds the secret itself.
 _SECRET_PARTS = {"value", "key", "link"}
+# Paging layers between such a field and its objects.
+_WRAPPERS = {"edges", "node", "nodes", "items"}
 
 
-def redact(value: Any, name: str = "") -> Any:
+def redact(value: Any, name: str = "", in_secret: bool = False) -> Any:
     """Return a copy of ``value`` (stored under ``name``) with its secrets blanked."""
     if isinstance(value, dict):
-        labels = [name, value.get("__typename")]
-        secret_object = _any_secret(labels)
-        secret_pair = _any_secret([value.get("name"), value.get("key")])
+        secret_object = (
+            in_secret
+            or _any_secret([name, value.get("__typename")])
+            or bool(_API_KEY_OBJECT.search(name))
+        )
+        secret_pair = _any_secret([value.get("name"), value.get("key"), value.get("field")])
         return {
             k: redact(
                 v,
                 "secret"
                 if (secret_object and k in _SECRET_PARTS) or (secret_pair and k == "value")
                 else k,
+                secret_object and k in _WRAPPERS,
             )
             for k, v in value.items()
         }
     if isinstance(value, list):
-        return [redact(v, name) for v in value]
+        return [redact(v, name, in_secret) for v in value]
     # None, "" and true/false reveal nothing worth hiding.
     if value is None or value == "" or isinstance(value, bool):
         return value
+    if isinstance(value, int | float) and name.lower().endswith("tokens"):
+        return value  # a count
     return "[redacted]" if _SECRET_NAME.search(name) else value
 
 
 def _any_secret(labels: list[Any]) -> bool:
-    return any(isinstance(label, str) and _SECRET_NAME.search(label) for label in labels)
+    return any(
+        isinstance(label, str) and _LABEL.fullmatch(label) and _SECRET_NAME.search(label)
+        for label in labels
+    )

@@ -164,6 +164,7 @@ async def _redacted(call, httpx_mock, data):
 
 
 SECRET_NAMES = [
+    "secrets", "passwords", "passcode", "otp", "totp",
     "pass", "password", "db_passwd", "passphrase", "pwd", "passwordHash", "clientSecret", "secretKey",
     "secretValue", "credential", "credentials", "authToken", "tokens", "tokenValue", "Authorization",
     "authorizationHeader", "authenticationValue", "bearer", "cookie", "Set-Cookie", "cookies",
@@ -178,20 +179,34 @@ async def test_secret_named_values_are_redacted(call, httpx_mock, name):
         "text": {name: "s3cret"},
         "number": {name: 1},
         "list": {name: ["s3cret"]},
-        "pairs": [{"name": name, "value": "s3cret"}, {"key": name, "value": 1}],
+        "pairs": [
+            {"name": name, "value": "s3cret"},
+            {"key": name, "value": 1},
+            {"field": name, "value": "s3cret"},
+        ],
         "object": {name: {"id": "1", "value": "s3cret"}},
     }
     assert await _redacted(call, httpx_mock, data) == {
         "text": {name: "[redacted]"},
-        "number": {name: "[redacted]"},
+        "number": {name: 1 if name == "tokens" else "[redacted]"},  # a count, not a secret
         "list": {name: ["[redacted]"]},
-        "pairs": [{"name": name, "value": "[redacted]"}, {"key": name, "value": "[redacted]"}],
+        "pairs": [
+            {"name": name, "value": "[redacted]"},
+            {"key": name, "value": "[redacted]"},
+            {"field": name, "value": "[redacted]"},
+        ],
         "object": {name: {"id": "1", "value": "[redacted]"}},
     }
 
 
 @pytest.mark.parametrize(
-    "parent", [{"x": {"__typename": "ApiKey"}}, {"apiKeyById": {}}, {"createApiKey": {}}]
+    "parent",
+    [
+        {"x": {"__typename": "ApiKey"}},
+        {"apiKeyById": {}},
+        {"createApiKey": {}},
+        {"regenerateApiKeyForUser": {}},
+    ],
 )
 async def test_key_of_an_api_key_object_is_redacted(call, httpx_mock, parent):
     ((name, fields),) = parent.items()
@@ -213,6 +228,14 @@ async def test_key_of_an_api_key_object_is_redacted(call, httpx_mock, parent):
         {"sendForgotPassword": {"success": True, "user": {"email": "a@x.example"}}},
         {"user": {"password": None, "secret": "", "hasPassword": True, "bypass": "x"}},
         {"riskFactorKeys": ["a"], "actionKey": "a", "publicKey": "a", "accessKeyId": "a"},
+        {
+            "alerts": [
+                {"name": "Leaked credentials", "value": "v"},
+                {"key": "Stolen API key", "value": "v"},
+            ]
+        },
+        {"usage": {"tokens": 500, "totalTokens": 9}},
+        {"edges": [{"node": {"key": "k", "value": "v"}}]},
         {"fields": [{"name": "severity", "value": "high"}, {"key": "status", "value": "open"}]},
     ],
 )
@@ -234,3 +257,18 @@ async def test_http_error_body_is_redacted(call, httpx_mock, body):
     assert result.is_error
     assert "s3cret" not in result.content[0].text
     assert "visible" in result.content[0].text
+
+
+@pytest.mark.parametrize(
+    "wrap",
+    [
+        lambda key: {"edges": [{"cursor": "c", "node": key}]},
+        lambda key: {"nodes": [key]},
+        lambda key: {"items": [[key]]},
+    ],
+    ids=["edges", "nodes", "items"],
+)
+async def test_key_inside_a_connection_is_redacted(call, httpx_mock, wrap):
+    sent = {"apiKeys": wrap({"id": "1", "key": "s3cret", "user": {"key": "visible"}})}
+    shown = {"apiKeys": wrap({"id": "1", "key": "[redacted]", "user": {"key": "visible"}})}
+    assert await _redacted(call, httpx_mock, sent) == shown
