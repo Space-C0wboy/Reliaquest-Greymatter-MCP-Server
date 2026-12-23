@@ -38,7 +38,7 @@ _DOC: dict[str, str] = {
 def register(mcp: FastMCP, *, read_only: bool) -> None:
     # --- Queries (always registered) ---
     # apiKeys (query) — GraphQL operation, tool name "api_keys"
-    @mcp.tool(name="api_keys", description="API Keys \u00b7 query apiKeys. Variables: after, filter, first, order, after1, filter1, first1, order1, after2, filter2, first2, user. Example variables: {\"after\":\"T18w\",\"filter\":{\"customers\":[\"<ID HERE>\"],\"ids\":[\"<ID HERE>\"],\"name\":\"\",\"pods\":[\"<ID HERE>\"],\"roles\":[\"<ID HERE>\"],\"users\":[\"<ID HERE>\"]},\"first\":10,\"order\":{\"direction\":\"ASC\",\"orderBy\":\"NAME\"},\"after1\":\"T18w\",\"filter1\":{\"accessGroups\":[\"<ID HERE>\"],\"customers\":[\"<ID HERE>\"],\"ids\":[\"<ID...")
+    @mcp.tool(name="api_keys", description="API Keys \u00b7 query apiKeys. Variables: after, filter, first, order, after1, filter1, first1, order1, after2, filter2, first2, user. Example variables: {\"after\":\"T18w\",\"filter\":{\"customers\":[\"<ID HERE>\"],\"ids\":[\"<ID HERE>\"],\"name\":\"\",\"pods\":[\"<ID HERE>\"],\"roles\":[\"<ID HERE>\"],\"users\":[\"<ID HERE>\"]},\"first\":10,\"order\":{\"direction\":\"ASC\",\"orderBy\":\"NAME\"},\"after1\":\"T18w\",\"filter1\":{\"accessGroups\":[\"<ID HERE>\"],\"customers\":[\"<ID HERE>\"],\"ids\":[\"<ID...", annotations={"readOnlyHint": True})
     async def api_keys(
         after: Annotated[str | None, Field(default=None, description="GraphQL: String")] = None,
         filter: Annotated[Any | None, Field(default=None, description="GraphQL: AccessGroupFilter")] = None,
@@ -59,7 +59,7 @@ def register(mcp: FastMCP, *, read_only: bool) -> None:
     if not read_only:
         # --- Mutations (registered only when read_only is False) ---
         # createApiKey (mutation) — GraphQL operation, tool name "create_api_key"
-        @mcp.tool(name="create_api_key", description="API Keys \u00b7 mutation createApiKey. Variables: input. Example variables: {\"input\":{\"expiryTime\":\"2026-05-01T00:00:00.000Z\",\"user\":\"<ID HERE>\"}}")
+        @mcp.tool(name="create_api_key", description="API Keys \u00b7 mutation createApiKey. Variables: input. Example variables: {\"input\":{\"expiryTime\":\"2026-05-01T00:00:00.000Z\",\"user\":\"<ID HERE>\"}}", annotations={"readOnlyHint": False, "destructiveHint": True})
         async def create_api_key(
             input: Annotated[Any, Field(description="GraphQL: CreateApiKeyInput!")],
             customer_slug: Annotated[str | None, Field(default=None, description="Override the x-reliaquest-customer (OpCo) header.")] = None,
@@ -67,7 +67,7 @@ def register(mcp: FastMCP, *, read_only: bool) -> None:
             return await execute_operation(_DOC["createApiKey"], {"input": input}, customer_slug=customer_slug)
 
         # deleteApiKeyById (mutation) — GraphQL operation, tool name "delete_api_key_by_id"
-        @mcp.tool(name="delete_api_key_by_id", description="API Keys \u00b7 mutation deleteApiKeyById. Variables: id, user. Example variables: {\"id\":\"<ID HERE>\",\"user\":\"<ID HERE>\"}")
+        @mcp.tool(name="delete_api_key_by_id", description="API Keys \u00b7 mutation deleteApiKeyById. Variables: id, user. Example variables: {\"id\":\"<ID HERE>\",\"user\":\"<ID HERE>\"}", annotations={"readOnlyHint": False, "destructiveHint": True})
         async def delete_api_key_by_id(
             id: Annotated[str, Field(description="GraphQL: ID!")],
             user: Annotated[str | None, Field(default=None, description="GraphQL: ID")] = None,
@@ -76,7 +76,7 @@ def register(mcp: FastMCP, *, read_only: bool) -> None:
             return await execute_operation(_DOC["deleteApiKeyById"], {"id": id, "user": user}, customer_slug=customer_slug)
 
         # deleteApiKeys (mutation) — GraphQL operation, tool name "delete_api_keys"
-        @mcp.tool(name="delete_api_keys", description="API Keys \u00b7 mutation deleteApiKeys. Variables: user. Example variables: {\"user\":\"<ID HERE>\"}")
+        @mcp.tool(name="delete_api_keys", description="API Keys \u00b7 mutation deleteApiKeys. Variables: user. Example variables: {\"user\":\"<ID HERE>\"}", annotations={"readOnlyHint": False, "destructiveHint": True})
         async def delete_api_keys(
             user: Annotated[str | None, Field(default=None, description="GraphQL: ID")] = None,
             customer_slug: Annotated[str | None, Field(default=None, description="Override the x-reliaquest-customer (OpCo) header.")] = None,

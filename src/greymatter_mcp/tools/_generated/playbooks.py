@@ -44,7 +44,7 @@ _DOC: dict[str, str] = {
 def register(mcp: FastMCP, *, read_only: bool) -> None:
     # --- Queries (always registered) ---
     # customerPlaybooks (query) — GraphQL operation, tool name "customer_playbooks"
-    @mcp.tool(name="customer_playbooks", description="Playbooks \u00b7 query customerPlaybooks. Variables: after, filter, first, order. Example variables: {\"after\":\"T18w\",\"filter\":{\"created\":{\"earliest\":\"2026-05-01T00:00:00.000Z\",\"latest\":\"2026-05-01T00:00:00.000Z\"},\"types\":[\"CONFIGURATION_CHANGED\"]},\"first\":10,\"order\":{\"direction\":\"ASC\",\"orderBy\":\"CREATED_AT\"}}")
+    @mcp.tool(name="customer_playbooks", description="Playbooks \u00b7 query customerPlaybooks. Variables: after, filter, first, order. Example variables: {\"after\":\"T18w\",\"filter\":{\"created\":{\"earliest\":\"2026-05-01T00:00:00.000Z\",\"latest\":\"2026-05-01T00:00:00.000Z\"},\"types\":[\"CONFIGURATION_CHANGED\"]},\"first\":10,\"order\":{\"direction\":\"ASC\",\"orderBy\":\"CREATED_AT\"}}", annotations={"readOnlyHint": True})
     async def customer_playbooks(
         after: Annotated[str | None, Field(default=None, description="GraphQL: String")] = None,
         filter: Annotated[Any | None, Field(default=None, description="GraphQL: IntegrationActivityLogFilter")] = None,
@@ -55,7 +55,7 @@ def register(mcp: FastMCP, *, read_only: bool) -> None:
         return await execute_operation(_DOC["customerPlaybooks"], {"after": after, "filter": filter, "first": first, "order": order}, customer_slug=customer_slug)
 
     # playbookRun (query) — GraphQL operation, tool name "playbook_run"
-    @mcp.tool(name="playbook_run", description="Playbooks \u00b7 query playbookRun. Variables: after, filter, first, order, after1, filter1, first1, order1, after2, filter2, first2, after3, first3, after4, first4, after5, filter3, first5, order3, after6, filter4, first6, order4, after7, filter5, first7, id. Example variables: {\"after\":\"T18w\",\"filter\":{\"customers\":[\"<ID HERE>\"],\"ids\":[\"<ID HERE>\"],\"name\":\"\",\"pods\":[\"<ID HERE>\"],\"roles\":[\"<ID HERE>\"],\"users\":[\"<ID HERE>\"]},\"first\":10,\"order\":{\"direction\":\"ASC\",\"orderBy\":\"NAME\"},\"after1\":\"T18w\",\"filter1\":{\"accessGroups\":[\"<ID HERE>\"],\"customers\":[\"<ID HERE>\"],\"ids\":[\"<ID...")
+    @mcp.tool(name="playbook_run", description="Playbooks \u00b7 query playbookRun. Variables: after, filter, first, order, after1, filter1, first1, order1, after2, filter2, first2, after3, first3, after4, first4, after5, filter3, first5, order3, after6, filter4, first6, order4, after7, filter5, first7, id. Example variables: {\"after\":\"T18w\",\"filter\":{\"customers\":[\"<ID HERE>\"],\"ids\":[\"<ID HERE>\"],\"name\":\"\",\"pods\":[\"<ID HERE>\"],\"roles\":[\"<ID HERE>\"],\"users\":[\"<ID HERE>\"]},\"first\":10,\"order\":{\"direction\":\"ASC\",\"orderBy\":\"NAME\"},\"after1\":\"T18w\",\"filter1\":{\"accessGroups\":[\"<ID HERE>\"],\"customers\":[\"<ID HERE>\"],\"ids\":[\"<ID...", annotations={"readOnlyHint": True})
     async def playbook_run(
         id: Annotated[str, Field(description="GraphQL: ID!")],
         after: Annotated[str | None, Field(default=None, description="GraphQL: String")] = None,
@@ -89,7 +89,7 @@ def register(mcp: FastMCP, *, read_only: bool) -> None:
         return await execute_operation(_DOC["playbookRun"], {"id": id, "after": after, "filter": filter, "first": first, "order": order, "after1": after1, "filter1": filter1, "first1": first1, "order1": order1, "after2": after2, "filter2": filter2, "first2": first2, "after3": after3, "first3": first3, "after4": after4, "first4": first4, "after5": after5, "filter3": filter3, "first5": first5, "order3": order3, "after6": after6, "filter4": filter4, "first6": first6, "order4": order4, "after7": after7, "filter5": filter5, "first7": first7}, customer_slug=customer_slug)
 
     # playbookRunFilterData (query) — GraphQL operation, tool name "playbook_run_filter_data"
-    @mcp.tool(name="playbook_run_filter_data", description="Playbooks \u00b7 query playbookRunFilterData. Variables: after, filter, first, order, after1, filter1, first1, order1, after2, filter2, first2. Example variables: {\"after\":\"T18w\",\"filter\":{\"customers\":[\"<ID HERE>\"],\"ids\":[\"<ID HERE>\"],\"name\":\"\",\"pods\":[\"<ID HERE>\"],\"roles\":[\"<ID HERE>\"],\"users\":[\"<ID HERE>\"]},\"first\":10,\"order\":{\"direction\":\"ASC\",\"orderBy\":\"NAME\"},\"after1\":\"T18w\",\"filter1\":{\"accessGroups\":[\"<ID HERE>\"],\"customers\":[\"<ID HERE>\"],\"ids\":[\"<ID...")
+    @mcp.tool(name="playbook_run_filter_data", description="Playbooks \u00b7 query playbookRunFilterData. Variables: after, filter, first, order, after1, filter1, first1, order1, after2, filter2, first2. Example variables: {\"after\":\"T18w\",\"filter\":{\"customers\":[\"<ID HERE>\"],\"ids\":[\"<ID HERE>\"],\"name\":\"\",\"pods\":[\"<ID HERE>\"],\"roles\":[\"<ID HERE>\"],\"users\":[\"<ID HERE>\"]},\"first\":10,\"order\":{\"direction\":\"ASC\",\"orderBy\":\"NAME\"},\"after1\":\"T18w\",\"filter1\":{\"accessGroups\":[\"<ID HERE>\"],\"customers\":[\"<ID HERE>\"],\"ids\":[\"<ID...", annotations={"readOnlyHint": True})
     async def playbook_run_filter_data(
         after: Annotated[str | None, Field(default=None, description="GraphQL: String")] = None,
         filter: Annotated[Any | None, Field(default=None, description="GraphQL: AccessGroupFilter")] = None,
@@ -107,7 +107,7 @@ def register(mcp: FastMCP, *, read_only: bool) -> None:
         return await execute_operation(_DOC["playbookRunFilterData"], {"after": after, "filter": filter, "first": first, "order": order, "after1": after1, "filter1": filter1, "first1": first1, "order1": order1, "after2": after2, "filter2": filter2, "first2": first2}, customer_slug=customer_slug)
 
     # playbookRuns (query) — GraphQL operation, tool name "playbook_runs"
-    @mcp.tool(name="playbook_runs", description="Playbooks \u00b7 query playbookRuns. Variables: after, filter, first, orderBy. Example variables: {\"after\":\"T18w\",\"filter\":{\"created\":{\"earliest\":\"2026-05-01T00:00:00.000Z\",\"latest\":\"2026-05-01T00:00:00.000Z\"},\"drpAlertShortCodes\":[\"\"],\"platforms\":[\"WEB\"],\"playbookActions\":[\"\"],\"playbookNames\":[\"\"],\"playbookTypes\":[\"CONTAINMENT\"],\"search\":\"\",\"statuses\":[\"FAILED\"],\"tempRuleIds\":[\"\"],\"ticketNum...")
+    @mcp.tool(name="playbook_runs", description="Playbooks \u00b7 query playbookRuns. Variables: after, filter, first, orderBy. Example variables: {\"after\":\"T18w\",\"filter\":{\"created\":{\"earliest\":\"2026-05-01T00:00:00.000Z\",\"latest\":\"2026-05-01T00:00:00.000Z\"},\"drpAlertShortCodes\":[\"\"],\"platforms\":[\"WEB\"],\"playbookActions\":[\"\"],\"playbookNames\":[\"\"],\"playbookTypes\":[\"CONTAINMENT\"],\"search\":\"\",\"statuses\":[\"FAILED\"],\"tempRuleIds\":[\"\"],\"ticketNum...", annotations={"readOnlyHint": True})
     async def playbook_runs(
         after: Annotated[str | None, Field(default=None, description="GraphQL: String")] = None,
         filter: Annotated[Any | None, Field(default=None, description="GraphQL: PlaybookRunFilter")] = None,
@@ -118,14 +118,14 @@ def register(mcp: FastMCP, *, read_only: bool) -> None:
         return await execute_operation(_DOC["playbookRuns"], {"after": after, "filter": filter, "first": first, "orderBy": orderBy}, customer_slug=customer_slug)
 
     # playbooks (query) — GraphQL operation, tool name "playbooks"
-    @mcp.tool(name="playbooks", description="Playbooks \u00b7 query playbooks. Example variables: {} NOTE: `supportedTechnologies` is omitted from this query as a workaround for a GreyMatter server-side error; request it via graphql_query if you need it.")
+    @mcp.tool(name="playbooks", description="Playbooks \u00b7 query playbooks. Example variables: {} NOTE: `supportedTechnologies` is omitted from this query as a workaround for a GreyMatter server-side error; request it via graphql_query if you need it.", annotations={"readOnlyHint": True})
     async def playbooks(
         customer_slug: Annotated[str | None, Field(default=None, description="Override the x-reliaquest-customer (OpCo) header.")] = None,
     ) -> Any:
         return await execute_operation(_DOC["playbooks"], {}, customer_slug=customer_slug)
 
     # recommendedPlaybooks (query) — GraphQL operation, tool name "recommended_playbooks"
-    @mcp.tool(name="recommended_playbooks", description="Playbooks \u00b7 query recommendedPlaybooks. Variables: filter. Example variables: {\"filter\":{\"artifacts\":{\"field\":\"\",\"values\":[\"\"]},\"tempRuleId\":\"\"}}")
+    @mcp.tool(name="recommended_playbooks", description="Playbooks \u00b7 query recommendedPlaybooks. Variables: filter. Example variables: {\"filter\":{\"artifacts\":{\"field\":\"\",\"values\":[\"\"]},\"tempRuleId\":\"\"}}", annotations={"readOnlyHint": True})
     async def recommended_playbooks(
         filter: Annotated[Any, Field(description="GraphQL: RecommendedPlaybookFilter!")],
         customer_slug: Annotated[str | None, Field(default=None, description="Override the x-reliaquest-customer (OpCo) header.")] = None,
@@ -135,7 +135,7 @@ def register(mcp: FastMCP, *, read_only: bool) -> None:
     if not read_only:
         # --- Mutations (registered only when read_only is False) ---
         # rerunAllFailedTasksForPlaybookRun (mutation) — GraphQL operation, tool name "rerun_all_failed_tasks_for_playbook_run"
-        @mcp.tool(name="rerun_all_failed_tasks_for_playbook_run", description="Playbooks \u00b7 mutation rerunAllFailedTasksForPlaybookRun. Variables: playbookRunId. Example variables: {\"playbookRunId\":\"<ID HERE>\"}")
+        @mcp.tool(name="rerun_all_failed_tasks_for_playbook_run", description="Playbooks \u00b7 mutation rerunAllFailedTasksForPlaybookRun. Variables: playbookRunId. Example variables: {\"playbookRunId\":\"<ID HERE>\"}", annotations={"readOnlyHint": False, "destructiveHint": True})
         async def rerun_all_failed_tasks_for_playbook_run(
             playbookRunId: Annotated[str, Field(description="GraphQL: ID!")],
             customer_slug: Annotated[str | None, Field(default=None, description="Override the x-reliaquest-customer (OpCo) header.")] = None,
@@ -143,7 +143,7 @@ def register(mcp: FastMCP, *, read_only: bool) -> None:
             return await execute_operation(_DOC["rerunAllFailedTasksForPlaybookRun"], {"playbookRunId": playbookRunId}, customer_slug=customer_slug)
 
         # runPlaybook (mutation) — GraphQL operation, tool name "run_playbook"
-        @mcp.tool(name="run_playbook", description="Execute a predefined playbook (Respond capability) with the given inputs. Variables: input. Example variables: {\"input\":{\"aiChatId\":\"<ID HERE>\",\"drpAlertShortCode\":\"\",\"input\":{\"integrationIds\":[\"<ID HERE>\"],\"playbookVariables\":{\"field\":\"\",\"values\":[\"\"]}},\"originatorId\":\"<ID HERE>\",\"platform\":\"WEB\",\"playbookAction\":\"ADD_DOMAIN_TO_LIST\",\"reason\":\"\",\"tempRuleId\":\"\",\"ticketNumber\":\"\"}}")
+        @mcp.tool(name="run_playbook", description="Execute a predefined playbook (Respond capability) with the given inputs. Variables: input. Example variables: {\"input\":{\"aiChatId\":\"<ID HERE>\",\"drpAlertShortCode\":\"\",\"input\":{\"integrationIds\":[\"<ID HERE>\"],\"playbookVariables\":{\"field\":\"\",\"values\":[\"\"]}},\"originatorId\":\"<ID HERE>\",\"platform\":\"WEB\",\"playbookAction\":\"ADD_DOMAIN_TO_LIST\",\"reason\":\"\",\"tempRuleId\":\"\",\"ticketNumber\":\"\"}}", annotations={"readOnlyHint": False, "destructiveHint": True})
         async def run_playbook(
             input: Annotated[Any, Field(description="GraphQL: RunPlaybookInput!")],
             customer_slug: Annotated[str | None, Field(default=None, description="Override the x-reliaquest-customer (OpCo) header.")] = None,
@@ -151,7 +151,7 @@ def register(mcp: FastMCP, *, read_only: bool) -> None:
             return await execute_operation(_DOC["runPlaybook"], {"input": input}, customer_slug=customer_slug)
 
         # upsertCustomerPlaybook (mutation) — GraphQL operation, tool name "upsert_customer_playbook"
-        @mcp.tool(name="upsert_customer_playbook", description="Playbooks \u00b7 mutation upsertCustomerPlaybook. Variables: input. Example variables: {\"input\":{\"id\":\"<ID HERE>\",\"note\":\"\",\"rqAllowedToRun\":\"APPROVED\"}}")
+        @mcp.tool(name="upsert_customer_playbook", description="Playbooks \u00b7 mutation upsertCustomerPlaybook. Variables: input. Example variables: {\"input\":{\"id\":\"<ID HERE>\",\"note\":\"\",\"rqAllowedToRun\":\"APPROVED\"}}", annotations={"readOnlyHint": False, "destructiveHint": True})
         async def upsert_customer_playbook(
             input: Annotated[Any, Field(description="GraphQL: UpsertCustomerPlaybookInput!")],
             customer_slug: Annotated[str | None, Field(default=None, description="Override the x-reliaquest-customer (OpCo) header.")] = None,
@@ -159,7 +159,7 @@ def register(mcp: FastMCP, *, read_only: bool) -> None:
             return await execute_operation(_DOC["upsertCustomerPlaybook"], {"input": input}, customer_slug=customer_slug)
 
         # upsertPlaybookMetadata (mutation) — GraphQL operation, tool name "upsert_playbook_metadata"
-        @mcp.tool(name="upsert_playbook_metadata", description="Playbooks \u00b7 mutation upsertPlaybookMetadata. Variables: input. Example variables: {\"input\":{\"description\":\"\",\"enabled\":true,\"id\":\"<ID HERE>\",\"name\":\"\",\"type\":\"CONTAINMENT\"}}")
+        @mcp.tool(name="upsert_playbook_metadata", description="Playbooks \u00b7 mutation upsertPlaybookMetadata. Variables: input. Example variables: {\"input\":{\"description\":\"\",\"enabled\":true,\"id\":\"<ID HERE>\",\"name\":\"\",\"type\":\"CONTAINMENT\"}}", annotations={"readOnlyHint": False, "destructiveHint": True})
         async def upsert_playbook_metadata(
             input: Annotated[Any, Field(description="GraphQL: UpsertPlaybookMetadataInput!")],
             customer_slug: Annotated[str | None, Field(default=None, description="Override the x-reliaquest-customer (OpCo) header.")] = None,

@@ -45,7 +45,7 @@ _DOC: dict[str, str] = {
 def register(mcp: FastMCP, *, read_only: bool) -> None:
     # --- Queries (always registered) ---
     # me (query) — GraphQL operation, tool name "me"
-    @mcp.tool(name="me", description="User \u00b7 query me. Variables: after, filter, first, order. Example variables: {\"after\":\"T18w\",\"filter\":{\"accessGroups\":[\"<ID HERE>\"],\"ids\":[\"<ID HERE>\"],\"name\":\"\",\"pods\":[\"<ID HERE>\"],\"roles\":[\"<ID HERE>\"],\"users\":[\"<ID HERE>\"]},\"first\":10,\"order\":{\"direction\":\"ASC\",\"orderBy\":\"NAME\"}}")
+    @mcp.tool(name="me", description="User \u00b7 query me. Variables: after, filter, first, order. Example variables: {\"after\":\"T18w\",\"filter\":{\"accessGroups\":[\"<ID HERE>\"],\"ids\":[\"<ID HERE>\"],\"name\":\"\",\"pods\":[\"<ID HERE>\"],\"roles\":[\"<ID HERE>\"],\"users\":[\"<ID HERE>\"]},\"first\":10,\"order\":{\"direction\":\"ASC\",\"orderBy\":\"NAME\"}}", annotations={"readOnlyHint": True})
     async def me(
         after: Annotated[str | None, Field(default=None, description="GraphQL: String")] = None,
         filter: Annotated[Any | None, Field(default=None, description="GraphQL: CustomerFilter")] = None,
@@ -56,7 +56,7 @@ def register(mcp: FastMCP, *, read_only: bool) -> None:
         return await execute_operation(_DOC["me"], {"after": after, "filter": filter, "first": first, "order": order}, customer_slug=customer_slug)
 
     # user (query) — GraphQL operation, tool name "user"
-    @mcp.tool(name="user", description="User \u00b7 query user. Variables: after, filter, first, order, after1, filter1, first1, order1, after2, filter2, first2, id. Example variables: {\"after\":\"T18w\",\"filter\":{\"customers\":[\"<ID HERE>\"],\"ids\":[\"<ID HERE>\"],\"name\":\"\",\"pods\":[\"<ID HERE>\"],\"roles\":[\"<ID HERE>\"],\"users\":[\"<ID HERE>\"]},\"first\":10,\"order\":{\"direction\":\"ASC\",\"orderBy\":\"NAME\"},\"after1\":\"T18w\",\"filter1\":{\"accessGroups\":[\"<ID HERE>\"],\"customers\":[\"<ID HERE>\"],\"ids\":[\"<ID...")
+    @mcp.tool(name="user", description="User \u00b7 query user. Variables: after, filter, first, order, after1, filter1, first1, order1, after2, filter2, first2, id. Example variables: {\"after\":\"T18w\",\"filter\":{\"customers\":[\"<ID HERE>\"],\"ids\":[\"<ID HERE>\"],\"name\":\"\",\"pods\":[\"<ID HERE>\"],\"roles\":[\"<ID HERE>\"],\"users\":[\"<ID HERE>\"]},\"first\":10,\"order\":{\"direction\":\"ASC\",\"orderBy\":\"NAME\"},\"after1\":\"T18w\",\"filter1\":{\"accessGroups\":[\"<ID HERE>\"],\"customers\":[\"<ID HERE>\"],\"ids\":[\"<ID...", annotations={"readOnlyHint": True})
     async def user(
         id: Annotated[str, Field(description="GraphQL: ID!")],
         after: Annotated[str | None, Field(default=None, description="GraphQL: String")] = None,
@@ -77,7 +77,7 @@ def register(mcp: FastMCP, *, read_only: bool) -> None:
     if not read_only:
         # --- Mutations (registered only when read_only is False) ---
         # createUser (mutation) — GraphQL operation, tool name "create_user"
-        @mcp.tool(name="create_user", description="User \u00b7 mutation createUser. Variables: after, filter, first, order, after1, filter1, first1, order1, after2, filter2, first2, input. Example variables: {\"after\":\"T18w\",\"filter\":{\"customers\":[\"<ID HERE>\"],\"ids\":[\"<ID HERE>\"],\"name\":\"\",\"pods\":[\"<ID HERE>\"],\"roles\":[\"<ID HERE>\"],\"users\":[\"<ID HERE>\"]},\"first\":10,\"order\":{\"direction\":\"ASC\",\"orderBy\":\"NAME\"},\"after1\":\"T18w\",\"filter1\":{\"accessGroups\":[\"<ID HERE>\"],\"customers\":[\"<ID HERE>\"],\"ids\":[\"<ID...")
+        @mcp.tool(name="create_user", description="User \u00b7 mutation createUser. Variables: after, filter, first, order, after1, filter1, first1, order1, after2, filter2, first2, input. Example variables: {\"after\":\"T18w\",\"filter\":{\"customers\":[\"<ID HERE>\"],\"ids\":[\"<ID HERE>\"],\"name\":\"\",\"pods\":[\"<ID HERE>\"],\"roles\":[\"<ID HERE>\"],\"users\":[\"<ID HERE>\"]},\"first\":10,\"order\":{\"direction\":\"ASC\",\"orderBy\":\"NAME\"},\"after1\":\"T18w\",\"filter1\":{\"accessGroups\":[\"<ID HERE>\"],\"customers\":[\"<ID HERE>\"],\"ids\":[\"<ID...", annotations={"readOnlyHint": False, "destructiveHint": True})
         async def create_user(
             input: Annotated[Any, Field(description="GraphQL: CreateUserInput!")],
             after: Annotated[str | None, Field(default=None, description="GraphQL: String")] = None,
@@ -96,7 +96,7 @@ def register(mcp: FastMCP, *, read_only: bool) -> None:
             return await execute_operation(_DOC["createUser"], {"input": input, "after": after, "filter": filter, "first": first, "order": order, "after1": after1, "filter1": filter1, "first1": first1, "order1": order1, "after2": after2, "filter2": filter2, "first2": first2}, customer_slug=customer_slug)
 
         # deleteUser (mutation) — GraphQL operation, tool name "delete_user"
-        @mcp.tool(name="delete_user", description="User \u00b7 mutation deleteUser. Variables: user. Example variables: {\"user\":\"<ID HERE>\"}")
+        @mcp.tool(name="delete_user", description="User \u00b7 mutation deleteUser. Variables: user. Example variables: {\"user\":\"<ID HERE>\"}", annotations={"readOnlyHint": False, "destructiveHint": True})
         async def delete_user(
             user: Annotated[str, Field(description="GraphQL: ID!")],
             customer_slug: Annotated[str | None, Field(default=None, description="Override the x-reliaquest-customer (OpCo) header.")] = None,
@@ -104,7 +104,7 @@ def register(mcp: FastMCP, *, read_only: bool) -> None:
             return await execute_operation(_DOC["deleteUser"], {"user": user}, customer_slug=customer_slug)
 
         # disableUser (mutation) — GraphQL operation, tool name "disable_user"
-        @mcp.tool(name="disable_user", description="User \u00b7 mutation disableUser. Variables: after, filter, first, order, after1, filter1, first1, order1, after2, filter2, first2, user. Example variables: {\"after\":\"T18w\",\"filter\":{\"customers\":[\"<ID HERE>\"],\"ids\":[\"<ID HERE>\"],\"name\":\"\",\"pods\":[\"<ID HERE>\"],\"roles\":[\"<ID HERE>\"],\"users\":[\"<ID HERE>\"]},\"first\":10,\"order\":{\"direction\":\"ASC\",\"orderBy\":\"NAME\"},\"after1\":\"T18w\",\"filter1\":{\"accessGroups\":[\"<ID HERE>\"],\"customers\":[\"<ID HERE>\"],\"ids\":[\"<ID...")
+        @mcp.tool(name="disable_user", description="User \u00b7 mutation disableUser. Variables: after, filter, first, order, after1, filter1, first1, order1, after2, filter2, first2, user. Example variables: {\"after\":\"T18w\",\"filter\":{\"customers\":[\"<ID HERE>\"],\"ids\":[\"<ID HERE>\"],\"name\":\"\",\"pods\":[\"<ID HERE>\"],\"roles\":[\"<ID HERE>\"],\"users\":[\"<ID HERE>\"]},\"first\":10,\"order\":{\"direction\":\"ASC\",\"orderBy\":\"NAME\"},\"after1\":\"T18w\",\"filter1\":{\"accessGroups\":[\"<ID HERE>\"],\"customers\":[\"<ID HERE>\"],\"ids\":[\"<ID...", annotations={"readOnlyHint": False, "destructiveHint": True})
         async def disable_user(
             user: Annotated[str, Field(description="GraphQL: ID!")],
             after: Annotated[str | None, Field(default=None, description="GraphQL: String")] = None,
@@ -123,7 +123,7 @@ def register(mcp: FastMCP, *, read_only: bool) -> None:
             return await execute_operation(_DOC["disableUser"], {"user": user, "after": after, "filter": filter, "first": first, "order": order, "after1": after1, "filter1": filter1, "first1": first1, "order1": order1, "after2": after2, "filter2": filter2, "first2": first2}, customer_slug=customer_slug)
 
         # enableUser (mutation) — GraphQL operation, tool name "enable_user"
-        @mcp.tool(name="enable_user", description="User \u00b7 mutation enableUser. Variables: after, filter, first, order, after1, filter1, first1, order1, after2, filter2, first2, user. Example variables: {\"after\":\"T18w\",\"filter\":{\"customers\":[\"<ID HERE>\"],\"ids\":[\"<ID HERE>\"],\"name\":\"\",\"pods\":[\"<ID HERE>\"],\"roles\":[\"<ID HERE>\"],\"users\":[\"<ID HERE>\"]},\"first\":10,\"order\":{\"direction\":\"ASC\",\"orderBy\":\"NAME\"},\"after1\":\"T18w\",\"filter1\":{\"accessGroups\":[\"<ID HERE>\"],\"customers\":[\"<ID HERE>\"],\"ids\":[\"<ID...")
+        @mcp.tool(name="enable_user", description="User \u00b7 mutation enableUser. Variables: after, filter, first, order, after1, filter1, first1, order1, after2, filter2, first2, user. Example variables: {\"after\":\"T18w\",\"filter\":{\"customers\":[\"<ID HERE>\"],\"ids\":[\"<ID HERE>\"],\"name\":\"\",\"pods\":[\"<ID HERE>\"],\"roles\":[\"<ID HERE>\"],\"users\":[\"<ID HERE>\"]},\"first\":10,\"order\":{\"direction\":\"ASC\",\"orderBy\":\"NAME\"},\"after1\":\"T18w\",\"filter1\":{\"accessGroups\":[\"<ID HERE>\"],\"customers\":[\"<ID HERE>\"],\"ids\":[\"<ID...", annotations={"readOnlyHint": False, "destructiveHint": True})
         async def enable_user(
             user: Annotated[str, Field(description="GraphQL: ID!")],
             after: Annotated[str | None, Field(default=None, description="GraphQL: String")] = None,
@@ -142,7 +142,7 @@ def register(mcp: FastMCP, *, read_only: bool) -> None:
             return await execute_operation(_DOC["enableUser"], {"user": user, "after": after, "filter": filter, "first": first, "order": order, "after1": after1, "filter1": filter1, "first1": first1, "order1": order1, "after2": after2, "filter2": filter2, "first2": first2}, customer_slug=customer_slug)
 
         # generatePasswordLink (mutation) — GraphQL operation, tool name "generate_password_link"
-        @mcp.tool(name="generate_password_link", description="User \u00b7 mutation generatePasswordLink. Variables: after, filter, first, order, after1, filter1, first1, order1, after2, filter2, first2, user. Example variables: {\"after\":\"T18w\",\"filter\":{\"customers\":[\"<ID HERE>\"],\"ids\":[\"<ID HERE>\"],\"name\":\"\",\"pods\":[\"<ID HERE>\"],\"roles\":[\"<ID HERE>\"],\"users\":[\"<ID HERE>\"]},\"first\":10,\"order\":{\"direction\":\"ASC\",\"orderBy\":\"NAME\"},\"after1\":\"T18w\",\"filter1\":{\"accessGroups\":[\"<ID HERE>\"],\"customers\":[\"<ID HERE>\"],\"ids\":[\"<ID...")
+        @mcp.tool(name="generate_password_link", description="User \u00b7 mutation generatePasswordLink. Variables: after, filter, first, order, after1, filter1, first1, order1, after2, filter2, first2, user. Example variables: {\"after\":\"T18w\",\"filter\":{\"customers\":[\"<ID HERE>\"],\"ids\":[\"<ID HERE>\"],\"name\":\"\",\"pods\":[\"<ID HERE>\"],\"roles\":[\"<ID HERE>\"],\"users\":[\"<ID HERE>\"]},\"first\":10,\"order\":{\"direction\":\"ASC\",\"orderBy\":\"NAME\"},\"after1\":\"T18w\",\"filter1\":{\"accessGroups\":[\"<ID HERE>\"],\"customers\":[\"<ID HERE>\"],\"ids\":[\"<ID...", annotations={"readOnlyHint": False, "destructiveHint": True})
         async def generate_password_link(
             user: Annotated[str, Field(description="GraphQL: ID!")],
             after: Annotated[str | None, Field(default=None, description="GraphQL: String")] = None,
@@ -161,7 +161,7 @@ def register(mcp: FastMCP, *, read_only: bool) -> None:
             return await execute_operation(_DOC["generatePasswordLink"], {"user": user, "after": after, "filter": filter, "first": first, "order": order, "after1": after1, "filter1": filter1, "first1": first1, "order1": order1, "after2": after2, "filter2": filter2, "first2": first2}, customer_slug=customer_slug)
 
         # resendInvite (mutation) — GraphQL operation, tool name "resend_invite"
-        @mcp.tool(name="resend_invite", description="User \u00b7 mutation resendInvite. Variables: after, filter, first, order, after1, filter1, first1, order1, after2, filter2, first2, user. Example variables: {\"after\":\"T18w\",\"filter\":{\"customers\":[\"<ID HERE>\"],\"ids\":[\"<ID HERE>\"],\"name\":\"\",\"pods\":[\"<ID HERE>\"],\"roles\":[\"<ID HERE>\"],\"users\":[\"<ID HERE>\"]},\"first\":10,\"order\":{\"direction\":\"ASC\",\"orderBy\":\"NAME\"},\"after1\":\"T18w\",\"filter1\":{\"accessGroups\":[\"<ID HERE>\"],\"customers\":[\"<ID HERE>\"],\"ids\":[\"<ID...")
+        @mcp.tool(name="resend_invite", description="User \u00b7 mutation resendInvite. Variables: after, filter, first, order, after1, filter1, first1, order1, after2, filter2, first2, user. Example variables: {\"after\":\"T18w\",\"filter\":{\"customers\":[\"<ID HERE>\"],\"ids\":[\"<ID HERE>\"],\"name\":\"\",\"pods\":[\"<ID HERE>\"],\"roles\":[\"<ID HERE>\"],\"users\":[\"<ID HERE>\"]},\"first\":10,\"order\":{\"direction\":\"ASC\",\"orderBy\":\"NAME\"},\"after1\":\"T18w\",\"filter1\":{\"accessGroups\":[\"<ID HERE>\"],\"customers\":[\"<ID HERE>\"],\"ids\":[\"<ID...", annotations={"readOnlyHint": False, "destructiveHint": True})
         async def resend_invite(
             user: Annotated[str, Field(description="GraphQL: ID!")],
             after: Annotated[str | None, Field(default=None, description="GraphQL: String")] = None,
@@ -180,7 +180,7 @@ def register(mcp: FastMCP, *, read_only: bool) -> None:
             return await execute_operation(_DOC["resendInvite"], {"user": user, "after": after, "filter": filter, "first": first, "order": order, "after1": after1, "filter1": filter1, "first1": first1, "order1": order1, "after2": after2, "filter2": filter2, "first2": first2}, customer_slug=customer_slug)
 
         # resetMfa (mutation) — GraphQL operation, tool name "reset_mfa"
-        @mcp.tool(name="reset_mfa", description="User \u00b7 mutation resetMfa. Variables: after, filter, first, order, after1, filter1, first1, order1, after2, filter2, first2, user. Example variables: {\"after\":\"T18w\",\"filter\":{\"customers\":[\"<ID HERE>\"],\"ids\":[\"<ID HERE>\"],\"name\":\"\",\"pods\":[\"<ID HERE>\"],\"roles\":[\"<ID HERE>\"],\"users\":[\"<ID HERE>\"]},\"first\":10,\"order\":{\"direction\":\"ASC\",\"orderBy\":\"NAME\"},\"after1\":\"T18w\",\"filter1\":{\"accessGroups\":[\"<ID HERE>\"],\"customers\":[\"<ID HERE>\"],\"ids\":[\"<ID...")
+        @mcp.tool(name="reset_mfa", description="User \u00b7 mutation resetMfa. Variables: after, filter, first, order, after1, filter1, first1, order1, after2, filter2, first2, user. Example variables: {\"after\":\"T18w\",\"filter\":{\"customers\":[\"<ID HERE>\"],\"ids\":[\"<ID HERE>\"],\"name\":\"\",\"pods\":[\"<ID HERE>\"],\"roles\":[\"<ID HERE>\"],\"users\":[\"<ID HERE>\"]},\"first\":10,\"order\":{\"direction\":\"ASC\",\"orderBy\":\"NAME\"},\"after1\":\"T18w\",\"filter1\":{\"accessGroups\":[\"<ID HERE>\"],\"customers\":[\"<ID HERE>\"],\"ids\":[\"<ID...", annotations={"readOnlyHint": False, "destructiveHint": True})
         async def reset_mfa(
             user: Annotated[str, Field(description="GraphQL: ID!")],
             after: Annotated[str | None, Field(default=None, description="GraphQL: String")] = None,
@@ -199,7 +199,7 @@ def register(mcp: FastMCP, *, read_only: bool) -> None:
             return await execute_operation(_DOC["resetMfa"], {"user": user, "after": after, "filter": filter, "first": first, "order": order, "after1": after1, "filter1": filter1, "first1": first1, "order1": order1, "after2": after2, "filter2": filter2, "first2": first2}, customer_slug=customer_slug)
 
         # sendForgotPassword (mutation) — GraphQL operation, tool name "send_forgot_password"
-        @mcp.tool(name="send_forgot_password", description="User \u00b7 mutation sendForgotPassword. Variables: after, filter, first, order, after1, filter1, first1, order1, after2, filter2, first2, user. Example variables: {\"after\":\"T18w\",\"filter\":{\"customers\":[\"<ID HERE>\"],\"ids\":[\"<ID HERE>\"],\"name\":\"\",\"pods\":[\"<ID HERE>\"],\"roles\":[\"<ID HERE>\"],\"users\":[\"<ID HERE>\"]},\"first\":10,\"order\":{\"direction\":\"ASC\",\"orderBy\":\"NAME\"},\"after1\":\"T18w\",\"filter1\":{\"accessGroups\":[\"<ID HERE>\"],\"customers\":[\"<ID HERE>\"],\"ids\":[\"<ID...")
+        @mcp.tool(name="send_forgot_password", description="User \u00b7 mutation sendForgotPassword. Variables: after, filter, first, order, after1, filter1, first1, order1, after2, filter2, first2, user. Example variables: {\"after\":\"T18w\",\"filter\":{\"customers\":[\"<ID HERE>\"],\"ids\":[\"<ID HERE>\"],\"name\":\"\",\"pods\":[\"<ID HERE>\"],\"roles\":[\"<ID HERE>\"],\"users\":[\"<ID HERE>\"]},\"first\":10,\"order\":{\"direction\":\"ASC\",\"orderBy\":\"NAME\"},\"after1\":\"T18w\",\"filter1\":{\"accessGroups\":[\"<ID HERE>\"],\"customers\":[\"<ID HERE>\"],\"ids\":[\"<ID...", annotations={"readOnlyHint": False, "destructiveHint": True})
         async def send_forgot_password(
             user: Annotated[str, Field(description="GraphQL: ID!")],
             after: Annotated[str | None, Field(default=None, description="GraphQL: String")] = None,
@@ -218,7 +218,7 @@ def register(mcp: FastMCP, *, read_only: bool) -> None:
             return await execute_operation(_DOC["sendForgotPassword"], {"user": user, "after": after, "filter": filter, "first": first, "order": order, "after1": after1, "filter1": filter1, "first1": first1, "order1": order1, "after2": after2, "filter2": filter2, "first2": first2}, customer_slug=customer_slug)
 
         # updateUser (mutation) — GraphQL operation, tool name "update_user"
-        @mcp.tool(name="update_user", description="User \u00b7 mutation updateUser. Variables: after, filter, first, order, after1, filter1, first1, order1, after2, filter2, first2, input. Example variables: {\"after\":\"T18w\",\"filter\":{\"customers\":[\"<ID HERE>\"],\"ids\":[\"<ID HERE>\"],\"name\":\"\",\"pods\":[\"<ID HERE>\"],\"roles\":[\"<ID HERE>\"],\"users\":[\"<ID HERE>\"]},\"first\":10,\"order\":{\"direction\":\"ASC\",\"orderBy\":\"NAME\"},\"after1\":\"T18w\",\"filter1\":{\"accessGroups\":[\"<ID HERE>\"],\"customers\":[\"<ID HERE>\"],\"ids\":[\"<ID...")
+        @mcp.tool(name="update_user", description="User \u00b7 mutation updateUser. Variables: after, filter, first, order, after1, filter1, first1, order1, after2, filter2, first2, input. Example variables: {\"after\":\"T18w\",\"filter\":{\"customers\":[\"<ID HERE>\"],\"ids\":[\"<ID HERE>\"],\"name\":\"\",\"pods\":[\"<ID HERE>\"],\"roles\":[\"<ID HERE>\"],\"users\":[\"<ID HERE>\"]},\"first\":10,\"order\":{\"direction\":\"ASC\",\"orderBy\":\"NAME\"},\"after1\":\"T18w\",\"filter1\":{\"accessGroups\":[\"<ID HERE>\"],\"customers\":[\"<ID HERE>\"],\"ids\":[\"<ID...", annotations={"readOnlyHint": False, "destructiveHint": True})
         async def update_user(
             input: Annotated[Any, Field(description="GraphQL: UpdateUserInput!")],
             after: Annotated[str | None, Field(default=None, description="GraphQL: String")] = None,

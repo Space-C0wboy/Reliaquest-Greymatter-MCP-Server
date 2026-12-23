@@ -40,6 +40,7 @@ def register(mcp: FastMCP, *, read_only: bool) -> None:
             "mutation string and an optional variables object. When the server is in "
             "read-only mode, mutation documents are rejected."
         ),
+        annotations={"readOnlyHint": read_only, "destructiveHint": not read_only},
     )
     async def graphql_query(
         query: Annotated[str, Field(description="The full GraphQL query or mutation document.")],

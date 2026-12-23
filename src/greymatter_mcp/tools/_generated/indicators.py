@@ -36,7 +36,7 @@ _DOC: dict[str, str] = {
 def register(mcp: FastMCP, *, read_only: bool) -> None:
     # --- Queries (always registered) ---
     # indicator (query) — GraphQL operation, tool name "indicator"
-    @mcp.tool(name="indicator", description="Indicators \u00b7 query indicator. Variables: by. Example variables: {\"by\":{\"id\":\"<ID HERE>\",\"input\":{\"name\":\"\",\"type\":\"CIDR\"}}}")
+    @mcp.tool(name="indicator", description="Indicators \u00b7 query indicator. Variables: by. Example variables: {\"by\":{\"id\":\"<ID HERE>\",\"input\":{\"name\":\"\",\"type\":\"CIDR\"}}}", annotations={"readOnlyHint": True})
     async def indicator(
         by: Annotated[Any, Field(description="GraphQL: IOCBy!")],
         customer_slug: Annotated[str | None, Field(default=None, description="Override the x-reliaquest-customer (OpCo) header.")] = None,
@@ -44,7 +44,7 @@ def register(mcp: FastMCP, *, read_only: bool) -> None:
         return await execute_operation(_DOC["indicator"], {"by": by}, customer_slug=customer_slug)
 
     # indicators (query) — GraphQL operation, tool name "indicators"
-    @mcp.tool(name="indicators", description="Indicators \u00b7 query indicators. Variables: after, filter, first, order. Example variables: {\"after\":\"T18w\",\"filter\":{\"feedNames\":[\"\"],\"lastSeenAt\":{\"earliest\":\"2026-05-01T00:00:00.000Z\",\"latest\":\"2026-05-01T00:00:00.000Z\"},\"names\":[\"\"],\"severity\":[\"CRITICAL\"],\"type\":[\"CIDR\"]},\"first\":10,\"order\":{\"direction\":\"ASC\",\"orderBy\":\"LAST_SEEN\"}}")
+    @mcp.tool(name="indicators", description="Indicators \u00b7 query indicators. Variables: after, filter, first, order. Example variables: {\"after\":\"T18w\",\"filter\":{\"feedNames\":[\"\"],\"lastSeenAt\":{\"earliest\":\"2026-05-01T00:00:00.000Z\",\"latest\":\"2026-05-01T00:00:00.000Z\"},\"names\":[\"\"],\"severity\":[\"CRITICAL\"],\"type\":[\"CIDR\"]},\"first\":10,\"order\":{\"direction\":\"ASC\",\"orderBy\":\"LAST_SEEN\"}}", annotations={"readOnlyHint": True})
     async def indicators(
         after: Annotated[str | None, Field(default=None, description="GraphQL: String")] = None,
         filter: Annotated[Any | None, Field(default=None, description="GraphQL: IndicatorFilter")] = None,

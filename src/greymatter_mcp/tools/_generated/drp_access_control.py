@@ -41,7 +41,7 @@ _DOC: dict[str, str] = {
 def register(mcp: FastMCP, *, read_only: bool) -> None:
     # --- Queries (always registered) ---
     # accessControlPolicies (query) — GraphQL operation, tool name "access_control_policies"
-    @mcp.tool(name="access_control_policies", description="DRP Access Control \u00b7 query accessControlPolicies. Variables: after, customerId, first, policyFilter, policyOrder. Example variables: {\"after\":\"T18w\",\"customerId\":\"<ID HERE>\",\"first\":10,\"policyFilter\":{\"name\":\"\",\"resources\":[\"\"]},\"policyOrder\":{\"direction\":\"ASC\",\"orderBy\":\"NAME\"}}")
+    @mcp.tool(name="access_control_policies", description="DRP Access Control \u00b7 query accessControlPolicies. Variables: after, customerId, first, policyFilter, policyOrder. Example variables: {\"after\":\"T18w\",\"customerId\":\"<ID HERE>\",\"first\":10,\"policyFilter\":{\"name\":\"\",\"resources\":[\"\"]},\"policyOrder\":{\"direction\":\"ASC\",\"orderBy\":\"NAME\"}}", annotations={"readOnlyHint": True})
     async def access_control_policies(
         after: Annotated[str | None, Field(default=None, description="GraphQL: String")] = None,
         customerId: Annotated[str | None, Field(default=None, description="GraphQL: ID")] = None,
@@ -53,7 +53,7 @@ def register(mcp: FastMCP, *, read_only: bool) -> None:
         return await execute_operation(_DOC["accessControlPolicies"], {"after": after, "customerId": customerId, "first": first, "policyFilter": policyFilter, "policyOrder": policyOrder}, customer_slug=customer_slug)
 
     # accessControlPolicy (query) — GraphQL operation, tool name "access_control_policy"
-    @mcp.tool(name="access_control_policy", description="DRP Access Control \u00b7 query accessControlPolicy. Variables: after, first, notFilter, order, after1, first1, after2, first2, after3, first3, notFilter1, id. Example variables: {\"after\":\"T18w\",\"first\":10,\"notFilter\":{\"ids\":[\"<ID HERE>\"]},\"order\":{\"direction\":\"ASC\",\"orderBy\":\"NAME\"},\"after1\":\"T18w\",\"first1\":10,\"after2\":\"T18w\",\"first2\":10,\"after3\":\"T18w\",\"first3\":10,\"notFilter1\":{\"ids\":[\"<ID HERE>\"]},\"id\":\"<ID HERE>\"}")
+    @mcp.tool(name="access_control_policy", description="DRP Access Control \u00b7 query accessControlPolicy. Variables: after, first, notFilter, order, after1, first1, after2, first2, after3, first3, notFilter1, id. Example variables: {\"after\":\"T18w\",\"first\":10,\"notFilter\":{\"ids\":[\"<ID HERE>\"]},\"order\":{\"direction\":\"ASC\",\"orderBy\":\"NAME\"},\"after1\":\"T18w\",\"first1\":10,\"after2\":\"T18w\",\"first2\":10,\"after3\":\"T18w\",\"first3\":10,\"notFilter1\":{\"ids\":[\"<ID HERE>\"]},\"id\":\"<ID HERE>\"}", annotations={"readOnlyHint": True})
     async def access_control_policy(
         id: Annotated[str, Field(description="GraphQL: ID!")],
         after: Annotated[str | None, Field(default=None, description="GraphQL: String")] = None,
@@ -72,7 +72,7 @@ def register(mcp: FastMCP, *, read_only: bool) -> None:
         return await execute_operation(_DOC["accessControlPolicy"], {"id": id, "after": after, "first": first, "notFilter": notFilter, "order": order, "after1": after1, "first1": first1, "after2": after2, "first2": first2, "after3": after3, "first3": first3, "notFilter1": notFilter1}, customer_slug=customer_slug)
 
     # accessControlResources (query) — GraphQL operation, tool name "access_control_resources"
-    @mcp.tool(name="access_control_resources", description="DRP Access Control \u00b7 query accessControlResources. Example variables: {}")
+    @mcp.tool(name="access_control_resources", description="DRP Access Control \u00b7 query accessControlResources. Example variables: {}", annotations={"readOnlyHint": True})
     async def access_control_resources(
         customer_slug: Annotated[str | None, Field(default=None, description="Override the x-reliaquest-customer (OpCo) header.")] = None,
     ) -> Any:
@@ -81,7 +81,7 @@ def register(mcp: FastMCP, *, read_only: bool) -> None:
     if not read_only:
         # --- Mutations (registered only when read_only is False) ---
         # createAccessControlPolicy (mutation) — GraphQL operation, tool name "create_access_control_policy"
-        @mcp.tool(name="create_access_control_policy", description="DRP Access Control \u00b7 mutation createAccessControlPolicy. Variables: after, first, notFilter, order, after1, first1, notFilter1, input. Example variables: {\"after\":\"T18w\",\"first\":10,\"notFilter\":{\"ids\":[\"<ID HERE>\"]},\"order\":{\"direction\":\"ASC\",\"orderBy\":\"NAME\"},\"after1\":\"T18w\",\"first1\":10,\"notFilter1\":{\"ids\":[\"<ID HERE>\"]},\"input\":{\"accessGroups\":[\"<ID HERE>\"],\"customerId\":\"<ID HERE>\",\"description\":\"\",\"name\":\"\",\"resource\":\"\",\"users\":[\"<ID HERE>\"]}}")
+        @mcp.tool(name="create_access_control_policy", description="DRP Access Control \u00b7 mutation createAccessControlPolicy. Variables: after, first, notFilter, order, after1, first1, notFilter1, input. Example variables: {\"after\":\"T18w\",\"first\":10,\"notFilter\":{\"ids\":[\"<ID HERE>\"]},\"order\":{\"direction\":\"ASC\",\"orderBy\":\"NAME\"},\"after1\":\"T18w\",\"first1\":10,\"notFilter1\":{\"ids\":[\"<ID HERE>\"]},\"input\":{\"accessGroups\":[\"<ID HERE>\"],\"customerId\":\"<ID HERE>\",\"description\":\"\",\"name\":\"\",\"resource\":\"\",\"users\":[\"<ID HERE>\"]}}", annotations={"readOnlyHint": False, "destructiveHint": True})
         async def create_access_control_policy(
             input: Annotated[Any, Field(description="GraphQL: CreateAccessControlPolicyInput!")],
             after: Annotated[str | None, Field(default=None, description="GraphQL: String")] = None,
@@ -96,7 +96,7 @@ def register(mcp: FastMCP, *, read_only: bool) -> None:
             return await execute_operation(_DOC["createAccessControlPolicy"], {"input": input, "after": after, "first": first, "notFilter": notFilter, "order": order, "after1": after1, "first1": first1, "notFilter1": notFilter1}, customer_slug=customer_slug)
 
         # deleteAccessControlPolicy (mutation) — GraphQL operation, tool name "delete_access_control_policy"
-        @mcp.tool(name="delete_access_control_policy", description="DRP Access Control \u00b7 mutation deleteAccessControlPolicy. Variables: after, first, notFilter, order, after1, first1, notFilter1, id. Example variables: {\"after\":\"T18w\",\"first\":10,\"notFilter\":{\"ids\":[\"<ID HERE>\"]},\"order\":{\"direction\":\"ASC\",\"orderBy\":\"NAME\"},\"after1\":\"T18w\",\"first1\":10,\"notFilter1\":{\"ids\":[\"<ID HERE>\"]},\"id\":\"<ID HERE>\"}")
+        @mcp.tool(name="delete_access_control_policy", description="DRP Access Control \u00b7 mutation deleteAccessControlPolicy. Variables: after, first, notFilter, order, after1, first1, notFilter1, id. Example variables: {\"after\":\"T18w\",\"first\":10,\"notFilter\":{\"ids\":[\"<ID HERE>\"]},\"order\":{\"direction\":\"ASC\",\"orderBy\":\"NAME\"},\"after1\":\"T18w\",\"first1\":10,\"notFilter1\":{\"ids\":[\"<ID HERE>\"]},\"id\":\"<ID HERE>\"}", annotations={"readOnlyHint": False, "destructiveHint": True})
         async def delete_access_control_policy(
             id: Annotated[str, Field(description="GraphQL: ID!")],
             after: Annotated[str | None, Field(default=None, description="GraphQL: String")] = None,
@@ -111,7 +111,7 @@ def register(mcp: FastMCP, *, read_only: bool) -> None:
             return await execute_operation(_DOC["deleteAccessControlPolicy"], {"id": id, "after": after, "first": first, "notFilter": notFilter, "order": order, "after1": after1, "first1": first1, "notFilter1": notFilter1}, customer_slug=customer_slug)
 
         # updateAccessControlPolicies (mutation) — GraphQL operation, tool name "update_access_control_policies"
-        @mcp.tool(name="update_access_control_policies", description="DRP Access Control \u00b7 mutation updateAccessControlPolicies. Variables: after, first, notFilter, order, after1, first1, notFilter1, input. Example variables: {\"after\":\"T18w\",\"first\":10,\"notFilter\":{\"ids\":[\"<ID HERE>\"]},\"order\":{\"direction\":\"ASC\",\"orderBy\":\"NAME\"},\"after1\":\"T18w\",\"first1\":10,\"notFilter1\":{\"ids\":[\"<ID HERE>\"]},\"input\":{\"accessControlPolicyIds\":[\"<ID HERE>\"],\"accessGroups\":{\"add\":[\"<ID HERE>\"],\"addAll\":true,\"remove\":[\"<ID HERE>\"],\"remove...")
+        @mcp.tool(name="update_access_control_policies", description="DRP Access Control \u00b7 mutation updateAccessControlPolicies. Variables: after, first, notFilter, order, after1, first1, notFilter1, input. Example variables: {\"after\":\"T18w\",\"first\":10,\"notFilter\":{\"ids\":[\"<ID HERE>\"]},\"order\":{\"direction\":\"ASC\",\"orderBy\":\"NAME\"},\"after1\":\"T18w\",\"first1\":10,\"notFilter1\":{\"ids\":[\"<ID HERE>\"]},\"input\":{\"accessControlPolicyIds\":[\"<ID HERE>\"],\"accessGroups\":{\"add\":[\"<ID HERE>\"],\"addAll\":true,\"remove\":[\"<ID HERE>\"],\"remove...", annotations={"readOnlyHint": False, "destructiveHint": True})
         async def update_access_control_policies(
             input: Annotated[Any, Field(description="GraphQL: UpdateAccessControlPoliciesInput!")],
             after: Annotated[str | None, Field(default=None, description="GraphQL: String")] = None,
@@ -126,7 +126,7 @@ def register(mcp: FastMCP, *, read_only: bool) -> None:
             return await execute_operation(_DOC["updateAccessControlPolicies"], {"input": input, "after": after, "first": first, "notFilter": notFilter, "order": order, "after1": after1, "first1": first1, "notFilter1": notFilter1}, customer_slug=customer_slug)
 
         # updateAccessControlPolicy (mutation) — GraphQL operation, tool name "update_access_control_policy"
-        @mcp.tool(name="update_access_control_policy", description="DRP Access Control \u00b7 mutation updateAccessControlPolicy. Variables: after, first, notFilter, order, after1, first1, notFilter1, input. Example variables: {\"after\":\"T18w\",\"first\":10,\"notFilter\":{\"ids\":[\"<ID HERE>\"]},\"order\":{\"direction\":\"ASC\",\"orderBy\":\"NAME\"},\"after1\":\"T18w\",\"first1\":10,\"notFilter1\":{\"ids\":[\"<ID HERE>\"]},\"input\":{\"accessGroups\":{\"add\":[\"<ID HERE>\"],\"addAll\":true,\"remove\":[\"<ID HERE>\"],\"removeAll\":true,\"replace\":[\"<ID HERE>\"]},\"des...")
+        @mcp.tool(name="update_access_control_policy", description="DRP Access Control \u00b7 mutation updateAccessControlPolicy. Variables: after, first, notFilter, order, after1, first1, notFilter1, input. Example variables: {\"after\":\"T18w\",\"first\":10,\"notFilter\":{\"ids\":[\"<ID HERE>\"]},\"order\":{\"direction\":\"ASC\",\"orderBy\":\"NAME\"},\"after1\":\"T18w\",\"first1\":10,\"notFilter1\":{\"ids\":[\"<ID HERE>\"]},\"input\":{\"accessGroups\":{\"add\":[\"<ID HERE>\"],\"addAll\":true,\"remove\":[\"<ID HERE>\"],\"removeAll\":true,\"replace\":[\"<ID HERE>\"]},\"des...", annotations={"readOnlyHint": False, "destructiveHint": True})
         async def update_access_control_policy(
             input: Annotated[Any, Field(description="GraphQL: UpdateAccessControlPolicyInput!")],
             after: Annotated[str | None, Field(default=None, description="GraphQL: String")] = None,

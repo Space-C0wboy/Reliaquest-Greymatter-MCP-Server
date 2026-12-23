@@ -36,7 +36,7 @@ _DOC: dict[str, str] = {
 def register(mcp: FastMCP, *, read_only: bool) -> None:
     # --- Queries (always registered) ---
     # dataSourceSchema (query) — GraphQL operation, tool name "data_source_schema"
-    @mcp.tool(name="data_source_schema", description="Data \u00b7 query dataSourceSchema. Variables: by. Example variables: {\"by\":{\"incidentId\":\"<ID HERE>\"}}")
+    @mcp.tool(name="data_source_schema", description="Data \u00b7 query dataSourceSchema. Variables: by. Example variables: {\"by\":{\"incidentId\":\"<ID HERE>\"}}", annotations={"readOnlyHint": True})
     async def data_source_schema(
         by: Annotated[Any, Field(description="GraphQL: DataBy!")],
         customer_slug: Annotated[str | None, Field(default=None, description="Override the x-reliaquest-customer (OpCo) header.")] = None,
@@ -44,7 +44,7 @@ def register(mcp: FastMCP, *, read_only: bool) -> None:
         return await execute_operation(_DOC["dataSourceSchema"], {"by": by}, customer_slug=customer_slug)
 
     # timeBuckets (query) — GraphQL operation, tool name "time_buckets"
-    @mcp.tool(name="time_buckets", description="Data \u00b7 query timeBuckets. Variables: filter. Example variables: {\"filter\":{\"by\":{\"incidentId\":\"<ID HERE>\"},\"endTime\":\"2026-05-01T00:00:00.000Z\",\"query\":\"\",\"startTime\":\"2026-05-01T00:00:00.000Z\"}}")
+    @mcp.tool(name="time_buckets", description="Data \u00b7 query timeBuckets. Variables: filter. Example variables: {\"filter\":{\"by\":{\"incidentId\":\"<ID HERE>\"},\"endTime\":\"2026-05-01T00:00:00.000Z\",\"query\":\"\",\"startTime\":\"2026-05-01T00:00:00.000Z\"}}", annotations={"readOnlyHint": True})
     async def time_buckets(
         filter: Annotated[Any, Field(description="GraphQL: TimeBucketsFilter!")],
         customer_slug: Annotated[str | None, Field(default=None, description="Override the x-reliaquest-customer (OpCo) header.")] = None,

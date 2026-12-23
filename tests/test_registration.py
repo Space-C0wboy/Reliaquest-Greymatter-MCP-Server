@@ -1,7 +1,8 @@
 import pytest
-from fastmcp import FastMCP
+from fastmcp import Client, FastMCP
 
 from greymatter_mcp import config
+from greymatter_mcp.server import build_server
 from greymatter_mcp.tools import register_all
 
 
@@ -38,3 +39,28 @@ async def test_read_only_hides_mutations(monkeypatch):
     assert "incidents" in names
     assert "acknowledge_incident" not in names
     assert "graphql_query" in names
+
+
+async def test_clients_can_tell_reads_from_writes(monkeypatch):
+    monkeypatch.setenv("GREYMATTER_READ_ONLY", "false")
+    config.reset_config_cache()
+    async with Client(build_server()) as client:
+        tools = {t.name: t.annotations for t in await client.list_tools()}
+    assert all(tools.values())
+    assert tools["incidents"].read_only_hint is True
+    for name in ("close_incident", "delete_user", "graphql_query"):
+        assert tools[name].read_only_hint is False
+        assert tools[name].destructive_hint is True
+
+
+async def test_every_tool_is_marked_read_only_in_read_only_mode(monkeypatch):
+    monkeypatch.setenv("GREYMATTER_READ_ONLY", "true")
+    config.reset_config_cache()
+    server = build_server()
+    async with Client(server) as client:
+        tools = await client.list_tools()
+    assert all(t.annotations and t.annotations.read_only_hint for t in tools)
+
+
+def test_instructions_say_returned_text_is_untrusted():
+    assert "untrusted" in build_server().instructions

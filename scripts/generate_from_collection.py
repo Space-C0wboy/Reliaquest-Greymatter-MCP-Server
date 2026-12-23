@@ -702,6 +702,13 @@ def _emit_tool(op: dict) -> str:
     # Mutations live inside the `if not read_only:` block, so they need one extra indent level.
     indent = "    " if op["kind"] == "mutation" else ""
 
+    # Every mutation is marked destructive: from the document alone we cannot tell a harmless one.
+    hints = (
+        '{"readOnlyHint": False, "destructiveHint": True}'
+        if op["kind"] == "mutation"
+        else '{"readOnlyHint": True}'
+    )
+
     # Teaching comment emitted just above the tool, at the tool's own indent, naming the
     # GraphQL operation, its kind, and the resulting MCP tool name.
     op_comment = (
@@ -709,7 +716,7 @@ def _emit_tool(op: dict) -> str:
     )
 
     body = f"""{op_comment}
-{indent}    @mcp.tool(name={json.dumps(name)}, description={json.dumps(desc)})
+{indent}    @mcp.tool(name={json.dumps(name)}, description={json.dumps(desc)}, annotations={hints})
 {indent}    async def {name}(
 {chr(10).join((indent + p) for p in params)}
 {indent}    ) -> Any:

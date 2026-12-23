@@ -36,7 +36,7 @@ _DOC: dict[str, str] = {
 def register(mcp: FastMCP, *, read_only: bool) -> None:
     # --- Queries (always registered) ---
     # assets (query) — GraphQL operation, tool name "assets"
-    @mcp.tool(name="assets", description="Assets \u00b7 query assets. Variables: after, filter, first, order. Example variables: {\"after\":\"T18w\",\"filter\":{\"assetAccessibility\":\"ALL\",\"assetTypes\":[0],\"cloud\":{\"name\":\"\",\"visibility\":[\"LOGGING\"]},\"discoverTechnologies\":[\"\"],\"edr\":{\"name\":\"\",\"visibility\":[\"LOGGING\"]},\"eventFilter\":{\"activities\":[\"<ID HERE>\"],\"assetName\":\"<ID HERE>\",\"classes\":[\"<ID HERE>\"],\"eventCodes\":[\"\"],\"gr...")
+    @mcp.tool(name="assets", description="Assets \u00b7 query assets. Variables: after, filter, first, order. Example variables: {\"after\":\"T18w\",\"filter\":{\"assetAccessibility\":\"ALL\",\"assetTypes\":[0],\"cloud\":{\"name\":\"\",\"visibility\":[\"LOGGING\"]},\"discoverTechnologies\":[\"\"],\"edr\":{\"name\":\"\",\"visibility\":[\"LOGGING\"]},\"eventFilter\":{\"activities\":[\"<ID HERE>\"],\"assetName\":\"<ID HERE>\",\"classes\":[\"<ID HERE>\"],\"eventCodes\":[\"\"],\"gr...", annotations={"readOnlyHint": True})
     async def assets(
         after: Annotated[str | None, Field(default=None, description="GraphQL: String")] = None,
         filter: Annotated[Any | None, Field(default=None, description="GraphQL: AssetFilter")] = None,
@@ -49,7 +49,7 @@ def register(mcp: FastMCP, *, read_only: bool) -> None:
     if not read_only:
         # --- Mutations (registered only when read_only is False) ---
         # deleteAsset (mutation) — GraphQL operation, tool name "delete_asset"
-        @mcp.tool(name="delete_asset", description="Assets \u00b7 mutation deleteAsset. Variables: input. Example variables: {\"input\":{\"assetId\":\"<ID HERE>\",\"comment\":\"\"}}")
+        @mcp.tool(name="delete_asset", description="Assets \u00b7 mutation deleteAsset. Variables: input. Example variables: {\"input\":{\"assetId\":\"<ID HERE>\",\"comment\":\"\"}}", annotations={"readOnlyHint": False, "destructiveHint": True})
         async def delete_asset(
             input: Annotated[Any, Field(description="GraphQL: DeleteAssetInput!")],
             customer_slug: Annotated[str | None, Field(default=None, description="Override the x-reliaquest-customer (OpCo) header.")] = None,
