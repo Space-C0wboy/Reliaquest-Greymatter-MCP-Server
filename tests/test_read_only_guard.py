@@ -201,3 +201,19 @@ async def test_key_of_an_api_key_object_is_redacted(call, httpx_mock, parent):
 )
 async def test_ordinary_fields_stay_visible(call, httpx_mock, data):
     assert await _redacted(call, httpx_mock, data) == data
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        {"input": {"apiKey": "s3cret", "id": "visible"}},
+        {"error": {"authToken": "s3cret", "id": "visible"}},
+        [{"password": "s3cret", "id": "visible"}],
+    ],
+)
+async def test_http_error_body_is_redacted(call, httpx_mock, body):
+    httpx_mock.add_response(status_code=400, json=body)
+    result = await call("{ a }")
+    assert result.is_error
+    assert "s3cret" not in result.content[0].text
+    assert "visible" in result.content[0].text

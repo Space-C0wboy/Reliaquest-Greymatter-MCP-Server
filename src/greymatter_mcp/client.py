@@ -27,6 +27,7 @@ import httpx
 from . import __version__
 from .config import Config, get_config
 from .errors import GreyMatterAPIError, GreyMatterGraphQLError
+from .redact import redact
 
 logger = logging.getLogger(__name__)
 
@@ -290,7 +291,8 @@ class GreyMatterClient:
             # message from a JSON error body, but fall back to raw text.
             if response.status_code >= 400:
                 try:
-                    body: Any = response.json()
+                    # The message below can be the whole body, which may echo the request.
+                    body: Any = redact(response.json())
                 except ValueError:
                     body = response.text
                 message = (
