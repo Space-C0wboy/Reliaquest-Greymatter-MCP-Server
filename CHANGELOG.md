@@ -6,7 +6,8 @@
 - Read-only mode could be bypassed through `graphql_query`: a mutation placed after a comment ended by a lone CR, or
   behind strings containing `#`, was not recognised and was sent (and retried on a gateway error). The document is now
   tokenised in one pass, and one that cannot be parsed is refused in read-only mode and never retried.
-  The same goes for a comment containing U+2028 or U+2029, which some older GraphQL servers treat as a line end.
+  The same goes for a comment containing U+2028 or U+2029, which some older GraphQL servers treat as a line end,
+  and for a string with an invalid escape, a `\u{...}` escape or a raw control character.
 - `graphql_query` replaces API keys, password links and the values of other secret-named fields with `[redacted]`.
   That includes name/value pairs such as `{name: "Authorization", value: ...}`. The README lists what it misses.
 - The body of an HTTP error is redacted the same way before it is shown.

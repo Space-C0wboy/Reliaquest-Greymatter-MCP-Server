@@ -24,12 +24,17 @@ from ..client import get_client
 # a "#" inside a string is not a comment, and a quote inside a comment is not a string. A comment
 # ends at LF *or* a lone CR (GraphQL spec, LineTerminator). graphql-java before v14 also ended one at
 # U+2028 and U+2029, so a comment holding either is left unmatched and the document is refused.
+# Strings are as strict: an old lexer drops what it cannot read and carries on, so the text of a
+# string it rejects can run as code. That is also why the newer \u{...} escape is refused.
 _GRAPHQL_TOKEN = re.compile(
     r'''
       (?P<skip> [ \t\r\n,\ufeff]+
               | \#[^\r\n\u2028\u2029]*
-              | """(?:\\"""|(?!\\?""").)*"""          # block string; \""" is its only escape
-              | "(?!"")(?:\\[^\r\n]|[^"\\\r\n])*"    # ordinary string, one line
+              # block string; \""" is its only escape
+              | """(?:\\"""|(?!\\?""")[^\x00-\x08\x0b\x0c\x0e-\x1f])*"""
+              # ordinary string: one line, and only the escapes every server knows
+              | "(?!"")(?:\\(?:["\\/bfnrt]|u[0-9A-Fa-f]{4})
+                       |[^"\\\x00-\x08\x0a-\x1f\u2028\u2029])*"
               | [0-9.+\-!$&:=@|]+ )
     | (?P<open> [({\[] )
     | (?P<close> [)}\]] )

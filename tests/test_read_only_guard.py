@@ -24,6 +24,13 @@ MUTATIONS = {
     "escaped quote": 'fragment F on Q { x(q: "\\" { ") }\nmutation { a }',
     "leading BOM": "\ufeffmutation { a }",
     "leading comma": ",mutation { a }",
+    "invalid escape": 'fragment F on Mutation { b(q: "\\q1)} mutation {...F} #") }',
+    "short unicode escape": r'{ a(q: "\u12") }',
+    "braced unicode escape": r'{ a(q: "\u{1F600}") }',
+    "U+2028 in a string": '{ a(q: "\u2028") }',
+    "U+2029 in a string": '{ a(q: "\u2029") }',
+    "control character in a string": '{ a(q: "\x01") }',
+    "control character in a block string": f"{{ a(q: {BLOCK}\x01{BLOCK}) }}",
     "comment ended by U+2028": "#x\u2028mutation { a }",
     "comment ended by U+2029": "#x\u2029mutation { a }",
 }
@@ -41,6 +48,9 @@ UNSCANNABLE = {
 QUERIES = {
     "shorthand": "{ a }",
     "leading BOM": "\ufeff{ a }",
+    "every valid escape": r'{ a(q: "\" \\ \/ \b \f \n \r \t \u00e9 \uD83D\uDE00") }',
+    "tab and non-ASCII in a string": '{ a(q: "\t\u00e9\U0001f600") }',
+    "backslashes and line breaks in a block string": f"{{ a(q: {BLOCK}\\q\t\r\n\u2028{BLOCK}) }}",
     "leading comma": ",{ a }",
     "operation named mutation": "query mutation { a }",
     "commented-out mutation": "# mutation { a }\nquery { a }",
