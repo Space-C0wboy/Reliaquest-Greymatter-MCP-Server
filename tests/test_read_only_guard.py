@@ -130,3 +130,12 @@ async def test_raw_query_results_are_redacted(call, httpx_mock, monkeypatch, que
     httpx_mock.add_response(json={"data": data})
     result = await call(query)
     assert json.loads(result.content[0].text) == expected
+
+
+@pytest.mark.parametrize("key", ["s3cret\nrest", "s3cret\x07", "s3cret\u00e9"])
+def test_api_key_that_cannot_be_a_header_is_refused_unseen(monkeypatch, key):
+    monkeypatch.setenv("GREYMATTER_API_KEY", key)
+    config.reset_config_cache()
+    with pytest.raises(config.ConfigError, match="GREYMATTER_API_KEY") as error:
+        build_server()
+    assert "s3cret" not in str(error.value)

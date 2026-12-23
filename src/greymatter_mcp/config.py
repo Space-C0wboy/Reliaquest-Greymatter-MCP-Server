@@ -78,6 +78,12 @@ class Config:
             raise ConfigError(
                 "GREYMATTER_API_KEY is required. Set it in your environment or .env file."
             )
+        # httpx quotes an invalid header value in its error, which would put the key in the tool
+        # result and the log.
+        if not (api_key.isascii() and api_key.isprintable()):
+            raise ConfigError(
+                "GREYMATTER_API_KEY contains a line break, control or non-ASCII character"
+            )
 
         # Normalize the endpoint: strip whitespace and drop any trailing slash so
         # the client can build request URLs without worrying about double slashes.
