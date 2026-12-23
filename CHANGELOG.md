@@ -8,6 +8,7 @@
   tokenised in one pass, and one that cannot be parsed is refused in read-only mode and never retried.
   The same goes for a comment containing U+2028 or U+2029, which some older GraphQL servers treat as a line end.
 - `graphql_query` replaces API keys, password links and the values of other secret-named fields with `[redacted]`.
+  That includes name/value pairs such as `{name: "Authorization", value: ...}`. The README lists what it misses.
 - A `GREYMATTER_API_KEY` with a line break inside it was quoted in full in the tool's error and the log. Such a key is
   now refused at startup, without being shown.
 - An unrecognised `GREYMATTER_READ_ONLY`, such as `enabled`, silently left writes on. It is now an error at startup.

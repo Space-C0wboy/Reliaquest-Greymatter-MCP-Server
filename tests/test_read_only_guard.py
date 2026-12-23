@@ -139,3 +139,65 @@ def test_api_key_that_cannot_be_a_header_is_refused_unseen(monkeypatch, key):
     with pytest.raises(config.ConfigError, match="GREYMATTER_API_KEY") as error:
         build_server()
     assert "s3cret" not in str(error.value)
+
+
+async def _redacted(call, httpx_mock, data):
+    httpx_mock.add_response(json={"data": data})
+    return json.loads((await call("{ a }")).content[0].text)
+
+
+SECRET_NAMES = [
+    "pass", "password", "db_passwd", "passphrase", "pwd", "passwordHash", "clientSecret", "secretKey",
+    "secretValue", "credential", "credentials", "authToken", "tokens", "tokenValue", "Authorization",
+    "authorizationHeader", "authenticationValue", "bearer", "cookie", "Set-Cookie", "cookies",
+    "apiKey", "api_keys", "X-Api-Key", "accessKey", "privateKey", "sshKey", "signingKey",
+    "encryptionKey", "passwordLink", "passwordResetLink",
+]  # fmt: skip
+
+
+@pytest.mark.parametrize("name", SECRET_NAMES)
+async def test_secret_named_values_are_redacted(call, httpx_mock, name):
+    data = {
+        "text": {name: "s3cret"},
+        "number": {name: 1},
+        "list": {name: ["s3cret"]},
+        "pairs": [{"name": name, "value": "s3cret"}, {"key": name, "value": 1}],
+        "object": {name: {"id": "1", "value": "s3cret"}},
+    }
+    assert await _redacted(call, httpx_mock, data) == {
+        "text": {name: "[redacted]"},
+        "number": {name: "[redacted]"},
+        "list": {name: ["[redacted]"]},
+        "pairs": [{"name": name, "value": "[redacted]"}, {"key": name, "value": "[redacted]"}],
+        "object": {name: {"id": "1", "value": "[redacted]"}},
+    }
+
+
+@pytest.mark.parametrize(
+    "parent", [{"x": {"__typename": "ApiKey"}}, {"apiKeyById": {}}, {"createApiKey": {}}]
+)
+async def test_key_of_an_api_key_object_is_redacted(call, httpx_mock, parent):
+    ((name, fields),) = parent.items()
+    data = {name: {**fields, "id": "1", "key": "s3cret"}}
+    assert await _redacted(call, httpx_mock, data) == {name: {**data[name], "key": "[redacted]"}}
+
+
+@pytest.mark.parametrize(
+    "data",
+    [
+        {"passwordLastSet": "2026-12-01", "passwordPolicy": "strong"},
+        {
+            "nextPageToken": "abc",
+            "page_token": "abc",
+            "nextToken": "abc",
+            "continuationToken": "abc",
+        },
+        {"exposedCredentialAlerts": [{"id": "1", "title": "t", "value": "v", "key": "k"}]},
+        {"sendForgotPassword": {"success": True, "user": {"email": "a@x.example"}}},
+        {"user": {"password": None, "secret": "", "hasPassword": True, "bypass": "x"}},
+        {"riskFactorKeys": ["a"], "actionKey": "a", "publicKey": "a", "accessKeyId": "a"},
+        {"fields": [{"name": "severity", "value": "high"}, {"key": "status", "value": "open"}]},
+    ],
+)
+async def test_ordinary_fields_stay_visible(call, httpx_mock, data):
+    assert await _redacted(call, httpx_mock, data) == data

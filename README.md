@@ -169,7 +169,7 @@ Set `GREYMATTER_READ_ONLY=true` to run the server safely against production. In 
 - **The `graphql_query` escape hatch rejects mutations**, so it can only run read
   operations. A document it cannot parse is refused too.
 - **`graphql_query` redacts secrets in either mode**: API keys, password links and other secret-named fields come
-  back as `[redacted]`. It matches field names, so a GraphQL alias gets around it.
+  back as `[redacted]`. See [Known limitations](#known-limitations) for what it misses.
 
 Read-only mode is strongly recommended for analyst-assistant, dashboard, and reporting use
 cases where the model should never be able to change state.
@@ -249,6 +249,11 @@ top-level list and `first`/`first1`/`first2` for nested connections). Always set
 **outer** page-size parameter to bound results; leaving it unset can return very large
 responses and time out. For heavy queries (e.g. `playbook_run_filter_data`), raise
 `GREYMATTER_TIMEOUT`.
+
+**Redaction goes by field name.** `graphql_query` blanks values whose field name ends like a secret (`password`,
+`authToken`, `apiKey`, ...), or that sit beside such a `name` / `key`. It does not catch a field renamed with a GraphQL
+alias, a secret inside a longer text (a URL, a comment, a JSON string), or one in the text of an API error message. The
+dedicated tools are not redacted. Give the API key only the permissions it needs.
 
 ## Example prompts
 
