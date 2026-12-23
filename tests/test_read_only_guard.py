@@ -32,9 +32,16 @@ UNSCANNABLE = {
     "unterminated block string": f"{{ a(q: {BLOCK}x) }}",
     "unbalanced braces": "{ a } }",
     "illegal character": "{ a ; b }",
+    "closing before opening": "{ a } } {",
+    "unclosed brace": "{ a",
+    "unclosed parenthesis": "{ a } query (",
+    "type extension": "extend type T { a }",
+    "schema definition": "schema { query: Q }",
 }
 QUERIES = {
     "shorthand": "{ a }",
+    "leading BOM": "\ufeff{ a }",
+    "leading comma": ",{ a }",
     "operation named mutation": "query mutation { a }",
     "commented-out mutation": "# mutation { a }\nquery { a }",
     "keyword in a block string": f"query {{ a(q: {BLOCK}\n}} mutation {{\n{BLOCK}) }}",
