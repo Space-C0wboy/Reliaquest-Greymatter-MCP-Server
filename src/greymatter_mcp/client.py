@@ -263,11 +263,19 @@ class GreyMatterClient:
                 # the last attempt — or when the caller forbade retries (a
                 # non-idempotent mutation) — give up with status 0 ("no HTTP
                 # response"); otherwise schedule a jittered retry.
+                # The text can quote a malformed reply, and so our key if the server repeats it.
+                reason = str(e).replace(self._config.api_key, "[redacted]")
                 if not retryable or attempt == _MAX_RETRIES - 1:
-                    raise GreyMatterAPIError(0, f"Network error: {e}") from e
-                logger.warning("Network error on attempt %d: %s", attempt + 1, e)
+                    # from None: a chained traceback would log the original text
+                    raise GreyMatterAPIError(0, f"Network error: {reason}") from None
+                logger.warning("Network error on attempt %d: %s", attempt + 1, reason)
                 next_backoff = random.uniform(0, 2**attempt)
                 continue
+
+            # Blank our own key before anything reads the reply, in case the server repeats it.
+            response._content = response.content.replace(
+                self._config.api_key.encode(), b"[redacted]"
+            )
 
             # Retryable status AND retries are allowed AND we still have attempts
             # left: prefer the server's Retry-After (capped) over our own jittered

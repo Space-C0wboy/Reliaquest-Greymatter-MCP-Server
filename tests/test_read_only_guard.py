@@ -61,7 +61,7 @@ QUERIES = {
 
 @pytest.fixture
 async def call(monkeypatch, httpx_mock):
-    monkeypatch.setenv("GREYMATTER_API_KEY", "k")
+    monkeypatch.setenv("GREYMATTER_API_KEY", "test-api-key-1")
     monkeypatch.setenv("GREYMATTER_READ_ONLY", "true")
     config.reset_config_cache()
     await shutdown_client()

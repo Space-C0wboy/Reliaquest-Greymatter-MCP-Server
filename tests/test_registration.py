@@ -11,7 +11,7 @@ from greymatter_mcp.tools import register_all
 
 @pytest.fixture(autouse=True)
 def _env(monkeypatch):
-    monkeypatch.setenv("GREYMATTER_API_KEY", "k")
+    monkeypatch.setenv("GREYMATTER_API_KEY", "test-api-key-1")
     config.reset_config_cache()
     yield
     config.reset_config_cache()
