@@ -28,6 +28,7 @@ load_dotenv()
 # Strings that count as "true" for boolean env vars (compared case-insensitively).
 # Anything not in this set — including the empty string and "false"/"0" — is False.
 _TRUTHY = {"1", "true", "yes", "on"}
+_FALSY = {"0", "false", "no", "off"}
 
 
 class ConfigError(RuntimeError):
@@ -98,7 +99,11 @@ class Config:
         customer_slug = os.getenv("GREYMATTER_CUSTOMER_SLUG", "").strip() or None
         # Read-only mode hides mutation tools and makes graphql_query reject
         # mutations — a safety switch for read-only deployments. Defaults to off.
-        read_only = os.getenv("GREYMATTER_READ_ONLY", "false").strip().lower() in _TRUTHY
+        read_only_raw = os.getenv("GREYMATTER_READ_ONLY", "").strip().lower() or "false"
+        # Guessing "off" for a typo would leave writes on for someone who asked for read-only.
+        if read_only_raw not in _TRUTHY | _FALSY:
+            raise ConfigError("GREYMATTER_READ_ONLY must be one of 1/true/yes/on or 0/false/no/off")
+        read_only = read_only_raw in _TRUTHY
 
         # Per-request timeout in seconds. Default of 60s is intentionally generous
         # because some GreyMatter queries are heavy. Parsed as float to allow

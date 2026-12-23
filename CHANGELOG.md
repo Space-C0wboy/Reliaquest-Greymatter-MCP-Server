@@ -8,6 +8,7 @@
   tokenised in one pass, and one that cannot be parsed is refused in read-only mode and never retried.
   The same goes for a comment containing U+2028 or U+2029, which some older GraphQL servers treat as a line end.
 - `graphql_query` replaces API keys, password links and the values of other secret-named fields with `[redacted]`.
+- An unrecognised `GREYMATTER_READ_ONLY`, such as `enabled`, silently left writes on. It is now an error at startup.
 - Tools now carry `readOnlyHint` / `destructiveHint`, so a client can ask before a write, and the server instructions
   say that text inside results is untrusted.
 - dnspython 2.9.2 (was 2.8.0), fixing excessive CPU use in `dns.name.from_wire_parser()` (high; Dependabot #37).

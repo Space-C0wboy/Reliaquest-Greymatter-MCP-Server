@@ -52,3 +52,11 @@ def test_invalid_log_level_raises(monkeypatch):
     monkeypatch.setenv("LOG_LEVEL", "verbose")
     with pytest.raises(ConfigError):
         Config.from_env()
+
+
+@pytest.mark.parametrize("value", ["enabled", "y", "ture", "2"])
+def test_unrecognised_read_only_is_refused(monkeypatch, value):
+    _base_env(monkeypatch)
+    monkeypatch.setenv("GREYMATTER_READ_ONLY", value)
+    with pytest.raises(ConfigError, match="GREYMATTER_READ_ONLY"):
+        Config.from_env()
