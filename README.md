@@ -250,10 +250,17 @@ top-level list and `first`/`first1`/`first2` for nested connections). Always set
 responses and time out. For heavy queries (e.g. `playbook_run_filter_data`), raise
 `GREYMATTER_TIMEOUT`.
 
-**Redaction goes by field name.** `graphql_query` blanks values whose field name ends like a secret (`password`,
-`authToken`, `apiKey`, ...), or that sit beside such a `name` / `key`. It does not catch a field renamed with a GraphQL
-alias, a secret inside a longer text (a URL, a comment, a JSON string), or one in the text of an API error message. The
-dedicated tools are not redacted. Give the API key only the permissions it needs.
+**Redaction goes by field name, so it cannot be complete.** `graphql_query` blanks values whose field name ends like a
+secret (`password`, `authToken`, `apiKey`, ...) or that sit beside such a `name`, `key` or `field`, and the `key` of an
+API key object. It does not catch:
+
+- a field renamed with a GraphQL alias;
+- `key` read through a generic field, such as `node(id: ...) { ... on ApiKey { key } }`, unless `__typename` is selected;
+- a secret under a name that does not look like one, or in an unusual field of a secret-named object;
+- a secret inside a longer text: a URL, a comment, a JSON string, or the message of an API error;
+- anything returned by the dedicated tools, which are not redacted.
+
+It prevents accidents. What the API key is allowed to do is the real limit, so give it only the permissions it needs.
 
 ## Example prompts
 
