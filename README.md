@@ -7,7 +7,7 @@
 
 A [Model Context Protocol](https://modelcontextprotocol.io) server that exposes the
 **ReliaQuest GreyMatter** Self-Service GraphQL API to AI assistants. It provides
-**146 tools across 22 domains** — Incidents, Tasks, Detections, Playbooks, Cases, DRP
+**144 tools across 22 domains** — Incidents, Tasks, Detections, Playbooks, Cases, DRP
 Alerts, Assets, Identities, Reference Lists, Users, and more — plus a generic
 `graphql_query` escape hatch for anything not covered by a dedicated tool. The tool set
 is generated directly from the vendor's API collection, so it stays faithful to the real
@@ -47,7 +47,7 @@ API surface, and it has been verified against the live GraphQL schema.
 
 ## Tools
 
-146 tools across 22 domains (56 queries + 90 mutations), plus the `graphql_query` escape
+144 tools across 22 domains (56 queries + 88 mutations), plus the `graphql_query` escape
 hatch. In read-only mode only the 56 queries (and a query-only `graphql_query`) are
 registered.
 
@@ -62,10 +62,10 @@ registered.
 | DRP Access Control | 3 | 4 | `access_control_policies`, `access_control_resources`, `create_access_control_policy` |
 | Access Groups | 7 | 9 | `access_groups`, `pods`, `roles`, `permissions`, `create_role`, `update_pod` |
 | Reference Lists | 2 | 9 | `reference_lists`, `reference_list`, `create_reference_list_row`, `update_reference_list_column` |
-| Users | 2 | 9 | `me`, `user`, `create_user`, `disable_user`, `reset_mfa`, `resend_invite` |
+| Users | 2 | 8 | `me`, `user`, `create_user`, `disable_user`, `reset_mfa`, `resend_invite` |
 | Discover Tasks | 2 | 3 | `discover_tasks`, `discover_task`, `assign_discover_task`, `close_discover_task` |
 | Emergency Contacts | 2 | 4 | `emergency_contacts`, `create_emergency_contact`, `update_call_order` |
-| API Keys | 1 | 3 | `api_keys`, `create_api_key`, `delete_api_key_by_id` |
+| API Keys | 1 | 2 | `api_keys`, `delete_api_key_by_id` |
 | Assets | 1 | 1 | `assets`, `delete_asset` |
 | Customer | 2 | 0 | `customer`, `customers` |
 | Identities | 1 | 0 | `identities` |
@@ -76,7 +76,7 @@ registered.
 | User Activity | 1 | 0 | `audits` |
 | Utilities | 2 | 0 | `rate_limit`, `node` |
 
-**146 tools total.** Highlights:
+**144 tools total.** Highlights:
 
 - **List queries** (`incidents`, `tasks`, `assets`, `detection_rules`, `cases`, …) are
   Relay-paginated — pass `first`/`after` and read `edges`, `pageInfo`, and `totalCount`.
@@ -94,6 +94,8 @@ registered.
   and `playbook_run` read execution results.
 - **`graphql_query` escape hatch** runs an arbitrary GraphQL document for anything without
   a dedicated tool. In read-only mode it rejects mutations.
+- **No dedicated tool returns a live credential.** There is no `create_api_key` or `generate_password_link`
+  (create keys in the portal, use `send_forgot_password` for resets), and `api_keys` omits `key`.
 - **`customer_slug` on every tool** overrides the `x-reliaquest-customer` (OpCo) header for
   that single call — see [Multi-OpCo](#multi-opco-header-slug).
 - **`rate_limit`** reports your remaining API budget (the API allows 5000 points/hour per

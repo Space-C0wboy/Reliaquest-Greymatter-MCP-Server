@@ -2,7 +2,7 @@
 
 Generated from the Postman collection. Do not edit by hand.
 
-**Total operations:** 146
+**Total operations:** 144
 
 ## Access Groups (`access_groups.py`)
 
@@ -30,7 +30,6 @@ Generated from the Postman collection. Do not edit by hand.
 | Tool | Kind | GraphQL operation |
 |---|---|---|
 | `api_keys` | query | `apiKeys` |
-| `create_api_key` | mutation | `createApiKey` |
 | `delete_api_key_by_id` | mutation | `deleteApiKeyById` |
 | `delete_api_keys` | mutation | `deleteApiKeys` |
 
@@ -241,7 +240,6 @@ Generated from the Postman collection. Do not edit by hand.
 | `delete_user` | mutation | `deleteUser` |
 | `disable_user` | mutation | `disableUser` |
 | `enable_user` | mutation | `enableUser` |
-| `generate_password_link` | mutation | `generatePasswordLink` |
 | `resend_invite` | mutation | `resendInvite` |
 | `reset_mfa` | mutation | `resetMfa` |
 | `send_forgot_password` | mutation | `sendForgotPassword` |

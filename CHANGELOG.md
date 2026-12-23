@@ -12,6 +12,10 @@
   It comes in through email-validator (fastmcp-slim's `client` extra).
 - httpx2 2.18.0 (was 2.16.0), with httpcore2 2.18.0 (SNYK-PYTHON-HTTPX2-23745948). It comes in through fastmcp.
 
+### Removed
+- `create_api_key` and `generate_password_link`: both returned a live credential into the model's transcript. Create
+  keys in the portal; `send_forgot_password` still resets a password. `api_keys` no longer requests `key`.
+
 ### Changed
 - fastmcp 4.2.9 or newer is required (locked at 4.2.10). Its HTTP server, bound to `127.0.0.1` by default,
   now answers `421` when the `Host` names another host (`403` for a foreign `Origin`); behind a proxy or tunnel, list
