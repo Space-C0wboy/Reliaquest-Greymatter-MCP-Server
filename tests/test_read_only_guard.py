@@ -84,3 +84,47 @@ async def test_possible_mutation_is_sent_once_on_a_gateway_error(
     result = await call(query)
     assert result.is_error
     assert len(httpx_mock.get_requests()) == 1
+
+
+@pytest.mark.parametrize(
+    ("query", "data", "expected"),
+    [
+        pytest.param(
+            "{ apiKeys { id key lastUsedAt } }",
+            {"apiKeys": [{"id": "1", "key": "s3cret", "lastUsedAt": "2026-12-01"}]},
+            {"apiKeys": [{"id": "1", "key": "[redacted]", "lastUsedAt": "2026-12-01"}]},
+            id="API key list",
+        ),
+        pytest.param(
+            "mutation { createApiKey { success apiKey { id key } } }",
+            {"createApiKey": {"success": True, "apiKey": {"id": "1", "key": "s3cret"}}},
+            {"createApiKey": {"success": True, "apiKey": {"id": "1", "key": "[redacted]"}}},
+            id="new API key",
+        ),
+        pytest.param(
+            "mutation { generatePasswordLink { link success } }",
+            {"generatePasswordLink": {"link": "https://x.example/s3cret", "success": True}},
+            {"generatePasswordLink": {"link": "[redacted]", "success": True}},
+            id="password link",
+        ),
+        pytest.param(
+            "{ a { apiKey clientSecret } }",
+            {"a": {"apiKey": "s3cret", "clientSecret": "s3cret"}},
+            {"a": {"apiKey": "[redacted]", "clientSecret": "[redacted]"}},
+            id="secret-named fields",
+        ),
+        pytest.param(
+            "{ drpAlert { value { key link } } }",
+            {"drpAlert": {"value": {"key": "severity", "link": "https://x.example"}}},
+            {"drpAlert": {"value": {"key": "severity", "link": "https://x.example"}}},
+            id="ordinary key and link stay visible",
+        ),
+    ],
+)
+async def test_raw_query_results_are_redacted(call, httpx_mock, monkeypatch, query, data, expected):
+    if query.startswith("mutation"):
+        monkeypatch.setenv("GREYMATTER_READ_ONLY", "false")
+        config.reset_config_cache()
+    httpx_mock.add_response(json={"data": data})
+    result = await call(query)
+    assert json.loads(result.content[0].text) == expected
