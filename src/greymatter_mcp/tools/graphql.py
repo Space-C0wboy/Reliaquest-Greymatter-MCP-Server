@@ -71,7 +71,8 @@ def register(mcp: FastMCP, *, read_only: bool) -> None:
         # is intentionally conservative (see is_mutation_document).
         if read_only and is_mutation_document(query):
             raise ValueError(
-                "Server is in read-only mode (GREYMATTER_READ_ONLY); mutations are disabled."
+                "Server is in read-only mode (GREYMATTER_READ_ONLY); mutations, and documents "
+                "that cannot be parsed, are refused."
             )
         # Delegate to the shared executor, which normalizes variables and runs the
         # document via the shared client.

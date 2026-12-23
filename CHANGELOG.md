@@ -3,6 +3,9 @@
 ## [Unreleased]
 
 ### Security
+- Read-only mode could be bypassed through `graphql_query`: a mutation placed after a comment ended by a lone CR, or
+  behind strings containing `#`, was not recognised and was sent (and retried on a gateway error). The document is now
+  tokenised in one pass, and one that cannot be parsed is refused in read-only mode and never retried.
 - dnspython 2.9.2 (was 2.8.0), fixing excessive CPU use in `dns.name.from_wire_parser()` (high; Dependabot #37).
   It comes in through email-validator (fastmcp-slim's `client` extra).
 - httpx2 2.18.0 (was 2.16.0), with httpcore2 2.18.0 (SNYK-PYTHON-HTTPX2-23745948). It comes in through fastmcp.

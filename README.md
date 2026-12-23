@@ -165,7 +165,7 @@ Set `GREYMATTER_READ_ONLY=true` to run the server safely against production. In 
 
 - **No mutation tools are registered** — only the 56 query tools are exposed.
 - **The `graphql_query` escape hatch rejects mutations**, so it can only run read
-  operations (robust against fragment- or BOM-prefixed mutation documents).
+  operations. A document it cannot parse is refused too.
 
 Read-only mode is strongly recommended for analyst-assistant, dashboard, and reporting use
 cases where the model should never be able to change state.

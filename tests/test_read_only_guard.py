@@ -1,0 +1,86 @@
+"""The read-only guard, reached the way a client reaches it: a graphql_query tool call."""
+
+import json
+
+import pytest
+from fastmcp import Client
+
+from greymatter_mcp import config
+from greymatter_mcp.client import shutdown_client
+from greymatter_mcp.server import build_server
+
+BLOCK = '"""'
+# Each one is a single-operation document a GraphQL server would run as a mutation.
+MUTATIONS = {
+    "plain": "mutation { a }",
+    "comment ended by a lone CR": "#\rmutation { a }",
+    "hash inside strings": 'fragment F on Q { x(q: "#a") }\nmutation { a(q: "#b") { ...F }\n}',
+    "hash inside block strings": (
+        f"fragment F on Q {{ x(q: {BLOCK}#a{BLOCK}) }}\nmutation {{ a(q: {BLOCK}#b{BLOCK}) }}"
+    ),
+    "escaped block quote": (
+        f"fragment F on Q {{ x(q: {BLOCK}\\{BLOCK} {{ {BLOCK}) }}\nmutation {{ a }}"
+    ),
+    "escaped quote": 'fragment F on Q { x(q: "\\" { ") }\nmutation { a }',
+    "leading BOM": "\ufeffmutation { a }",
+    "leading comma": ",mutation { a }",
+}
+UNSCANNABLE = {
+    "unterminated string": '{ a(q: "x) }',
+    "unterminated block string": f"{{ a(q: {BLOCK}x) }}",
+    "unbalanced braces": "{ a } }",
+    "illegal character": "{ a ; b }",
+}
+QUERIES = {
+    "shorthand": "{ a }",
+    "operation named mutation": "query mutation { a }",
+    "commented-out mutation": "# mutation { a }\nquery { a }",
+    "keyword in a block string": f"query {{ a(q: {BLOCK}\n}} mutation {{\n{BLOCK}) }}",
+    "object default value": "query Q($f: F = {a: [1, -2.5e3]}) @d(x: {y: $f}) { a(f: $f) { ...F } }",
+}
+
+
+@pytest.fixture
+async def call(monkeypatch, httpx_mock):
+    monkeypatch.setenv("GREYMATTER_API_KEY", "k")
+    monkeypatch.setenv("GREYMATTER_READ_ONLY", "true")
+    config.reset_config_cache()
+    await shutdown_client()
+
+    async def _call(query):
+        async with Client(build_server()) as client:
+            return await client.call_tool("graphql_query", {"query": query}, raise_on_error=False)
+
+    yield _call
+    await shutdown_client()
+    config.reset_config_cache()
+
+
+@pytest.mark.parametrize("query", [*MUTATIONS.values(), *UNSCANNABLE.values()])
+@pytest.mark.httpx_mock(assert_all_responses_were_requested=False)
+async def test_read_only_never_sends(call, httpx_mock, query):
+    httpx_mock.add_response(json={"data": {"a": 1}}, is_reusable=True)
+    result = await call(query)
+    assert httpx_mock.get_requests() == []
+    assert result.is_error
+
+
+@pytest.mark.parametrize("query", QUERIES.values(), ids=QUERIES.keys())
+async def test_read_only_still_sends_queries(call, httpx_mock, query):
+    httpx_mock.add_response(json={"data": {"a": 1}})
+    result = await call(query)
+    assert not result.is_error
+    assert json.loads(httpx_mock.get_requests()[0].content)["query"] == query
+
+
+@pytest.mark.parametrize("query", [*MUTATIONS.values(), *UNSCANNABLE.values()])
+async def test_possible_mutation_is_sent_once_on_a_gateway_error(
+    call, httpx_mock, monkeypatch, query
+):
+    monkeypatch.setenv("GREYMATTER_READ_ONLY", "false")
+    config.reset_config_cache()
+    monkeypatch.setattr("greymatter_mcp.client.random.uniform", lambda *a: 0)
+    httpx_mock.add_response(status_code=503, is_reusable=True)
+    result = await call(query)
+    assert result.is_error
+    assert len(httpx_mock.get_requests()) == 1
