@@ -23,7 +23,7 @@ jobs:
           tag = os.environ["GITHUB_REF_NAME"].removeprefix("v")
           assert tag == version, f"tag v{tag} != pyproject version {version}"
           EOF
-      - run: python -m pip install build
+      - run: python -m pip install build==1.6.1
       - run: python -m build
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
