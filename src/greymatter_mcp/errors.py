@@ -17,6 +17,8 @@ from __future__ import annotations
 
 from typing import Any
 
+from .redact import redact
+
 
 class GreyMatterAPIError(RuntimeError):
     """Transport-level or non-2xx HTTP failure talking to the GreyMatter API.
@@ -59,9 +61,11 @@ class GreyMatterGraphQLError(RuntimeError):
 
     def __init__(self, errors: list[dict[str, Any]], data: Any = None):
         # Flatten every error's "message" into one semicolon-joined string. Fall
-        # back to str(e) if an entry lacks "message", and to a generic label if
+        # back to the redacted entry if an entry lacks "message", and to a generic label if
         # the list somehow yields no text at all.
-        messages = "; ".join(str(e.get("message", e)) for e in errors) or "unknown GraphQL error"
+        messages = (
+            "; ".join(str(e.get("message") or redact(e)) for e in errors) or "unknown GraphQL error"
+        )
         super().__init__(f"GraphQL error: {messages}")
         self.errors = errors  # full list of GraphQL error objects, preserved as-is
         self.data = data  # any partial data the server returned with the errors

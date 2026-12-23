@@ -10,7 +10,8 @@
   and for a string with an invalid escape, a `\u{...}` escape or a raw control character.
 - `graphql_query` replaces API keys, password links and the values of other secret-named fields with `[redacted]`.
   That includes name/value pairs such as `{name: "Authorization", value: ...}`. The README lists what it misses.
-- The body of an HTTP error is redacted the same way before it is shown.
+- The body of an HTTP error is redacted the same way before it is shown, as is a GraphQL error
+  without a message. A plain-text or HTML error page is cut to 200 characters.
 - A `GREYMATTER_API_KEY` with a line break inside it was quoted in full in the tool's error and the log. Such a key is
   now refused at startup, without being shown.
 - An unrecognised `GREYMATTER_READ_ONLY`, such as `enabled`, silently left writes on. It is now an error at startup.

@@ -39,6 +39,8 @@ _RETRYABLE_STATUS_CODES = frozenset({429, 500, 502, 503, 504})
 # Total number of attempts (not retries-after-the-first); with 3 we try once
 # and then retry at most twice before giving up.
 _MAX_RETRIES = 3
+# A text or HTML error page cannot be redacted by field name, so show only its start.
+_MAX_ERROR_TEXT = 200
 # Upper bound on how long we are willing to honor a server-provided
 # ``Retry-After`` header. Without a cap, a misbehaving or hostile upstream
 # could send ``Retry-After: 86400`` and effectively park the whole MCP server
@@ -300,6 +302,8 @@ class GreyMatterClient:
                     if isinstance(body, dict)
                     else str(body)
                 )
+                if not isinstance(body, dict | list) and len(message) > _MAX_ERROR_TEXT:
+                    message = message[:_MAX_ERROR_TEXT] + "... (cut)"
                 raise GreyMatterAPIError(response.status_code, message, body)
 
             # HTTP succeeded — but a GraphQL response is only as good as its

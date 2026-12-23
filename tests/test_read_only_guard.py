@@ -272,3 +272,20 @@ async def test_key_inside_a_connection_is_redacted(call, httpx_mock, wrap):
     sent = {"apiKeys": wrap({"id": "1", "key": "s3cret", "user": {"key": "visible"}})}
     shown = {"apiKeys": wrap({"id": "1", "key": "[redacted]", "user": {"key": "visible"}})}
     assert await _redacted(call, httpx_mock, sent) == shown
+
+
+async def test_plain_text_error_body_is_cut_short(call, httpx_mock):
+    httpx_mock.add_response(status_code=400, text="<html>gateway said no " + "x" * 5000 + "s3cret")
+    text = (await call("{ a }")).content[0].text
+    assert "gateway said no" in text
+    assert "s3cret" not in text
+    assert len(text) < 400
+
+
+@pytest.mark.parametrize("message", [{}, {"message": None}])
+async def test_graphql_error_without_a_message_is_redacted(call, httpx_mock, message):
+    error = {**message, "extensions": {"apiKey": "s3cret", "code": "visible"}}
+    httpx_mock.add_response(json={"errors": [error]})
+    text = (await call("{ a }")).content[0].text
+    assert "s3cret" not in text
+    assert "visible" in text
