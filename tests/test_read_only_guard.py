@@ -24,6 +24,8 @@ MUTATIONS = {
     "escaped quote": 'fragment F on Q { x(q: "\\" { ") }\nmutation { a }',
     "leading BOM": "\ufeffmutation { a }",
     "leading comma": ",mutation { a }",
+    "comment ended by U+2028": "#x\u2028mutation { a }",
+    "comment ended by U+2029": "#x\u2029mutation { a }",
 }
 UNSCANNABLE = {
     "unterminated string": '{ a(q: "x) }',

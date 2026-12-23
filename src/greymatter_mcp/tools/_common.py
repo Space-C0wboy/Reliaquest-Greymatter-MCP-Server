@@ -22,11 +22,12 @@ from ..client import get_client
 
 # One pass over GraphQL's lexical tokens. Strings and comments have to be recognised together:
 # a "#" inside a string is not a comment, and a quote inside a comment is not a string. A comment
-# ends at LF *or* a lone CR (GraphQL spec, LineTerminator).
+# ends at LF *or* a lone CR (GraphQL spec, LineTerminator). graphql-java before v14 also ended one at
+# U+2028 and U+2029, so a comment holding either is left unmatched and the document is refused.
 _GRAPHQL_TOKEN = re.compile(
     r'''
       (?P<skip> [ \t\r\n,\ufeff]+
-              | \#[^\r\n]*
+              | \#[^\r\n\u2028\u2029]*
               | """(?:\\"""|(?!\\?""").)*"""          # block string; \""" is its only escape
               | "(?!"")(?:\\[^\r\n]|[^"\\\r\n])*"    # ordinary string, one line
               | [0-9.+\-!$&:=@|]+ )
