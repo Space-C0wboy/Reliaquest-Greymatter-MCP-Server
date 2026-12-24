@@ -27,8 +27,11 @@ _SECRET_NAME = re.compile(
 )
 # createApiKey, apiKeyById, regenerateApiKeyForUser: whatever returns an API key object.
 _API_KEY_OBJECT = re.compile(r"api[\W_]?key", re.IGNORECASE)
-# A label is one word or a header name; "Leaked credentials" is a title, and its value is data.
-_LABEL = re.compile(r"[\w.-]+")
+# "API key" labels a secret; "Leaked credentials" is an alert title, and its value is data.
+_INCIDENT = re.compile(
+    r"\b(?:leak|stol|steal|theft|expos|compromis|breach|reus|weak|expir|phish|suspicious|invalid)",
+    re.IGNORECASE,
+)
 # Where an object with a secret name (apiKey, generatePasswordLink, ...) holds the secret itself.
 _SECRET_PARTS = {"value", "key", "link"}
 # Paging layers between such a field and its objects.
@@ -59,13 +62,20 @@ def redact(value: Any, name: str = "", in_secret: bool = False) -> Any:
     # None, "" and true/false reveal nothing worth hiding.
     if value is None or value == "" or isinstance(value, bool):
         return value
-    if isinstance(value, int | float) and name.lower().endswith("tokens"):
+    if isinstance(value, int | float) and name.lower().endswith(
+        ("tokens", "passwords", "secrets", "credentials")
+    ):
         return value  # a count
     return "[redacted]" if _SECRET_NAME.search(name) else value
 
 
 def _any_secret(labels: list[Any]) -> bool:
     return any(
-        isinstance(label, str) and _LABEL.fullmatch(label) and _SECRET_NAME.search(label)
+        isinstance(label, str) and _SECRET_NAME.search(label) and not _is_title(label)
         for label in labels
     )
+
+
+def _is_title(label: str) -> bool:
+    words = len(label.split())
+    return words > 3 or (words > 1 and bool(_INCIDENT.search(label)))

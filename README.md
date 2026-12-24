@@ -257,6 +257,7 @@ API key object. It does not catch:
 
 - a field renamed with a GraphQL alias;
 - `key` read through a generic field, such as `node(id: ...) { ... on ApiKey { key } }`, unless `__typename` is selected;
+- the value beside a `name` that reads like an alert title, such as "Leaked credentials";
 - a secret under a name that does not look like one, or in an unusual field of a secret-named object;
 - a secret inside a longer text: a URL, a comment, a JSON string, or the message of an API error;
 - anything returned by the dedicated tools, which are not redacted.

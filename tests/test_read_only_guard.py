@@ -87,12 +87,12 @@ async def test_read_only_still_sends_queries(call, httpx_mock, query):
     assert json.loads(httpx_mock.get_requests()[0].content)["query"] == query
 
 
-@pytest.mark.parametrize("query", [*MUTATIONS.values(), *UNSCANNABLE.values()])
 async def test_refusal_says_what_to_do_about_a_block_string(call):
     result = await call(UNSCANNABLE["block string"])
     assert "text as a variable" in result.content[0].text
 
 
+@pytest.mark.parametrize("query", [*MUTATIONS.values(), *UNSCANNABLE.values()])
 async def test_possible_mutation_is_sent_once_on_a_gateway_error(
     call, httpx_mock, monkeypatch, query
 ):
@@ -163,6 +163,7 @@ async def _redacted(call, httpx_mock, data):
     return json.loads((await call("{ a }")).content[0].text)
 
 
+COUNTS = {"tokens", "passwords", "secrets", "credentials"}
 SECRET_NAMES = [
     "secrets", "passwords", "passcode", "otp", "totp",
     "pass", "password", "db_passwd", "passphrase", "pwd", "passwordHash", "clientSecret", "secretKey",
@@ -188,7 +189,7 @@ async def test_secret_named_values_are_redacted(call, httpx_mock, name):
     }
     assert await _redacted(call, httpx_mock, data) == {
         "text": {name: "[redacted]"},
-        "number": {name: 1 if name == "tokens" else "[redacted]"},  # a count, not a secret
+        "number": {name: 1 if name in COUNTS else "[redacted]"},  # a count, not a secret
         "list": {name: ["[redacted]"]},
         "pairs": [
             {"name": name, "value": "[redacted]"},
@@ -232,9 +233,12 @@ async def test_key_of_an_api_key_object_is_redacted(call, httpx_mock, parent):
             "alerts": [
                 {"name": "Leaked credentials", "value": "v"},
                 {"key": "Stolen API key", "value": "v"},
+                {"name": "Compromised password", "value": "v"},
+                {"name": "User account with exposed secret", "value": "v"},
+                {"name": "Several hosts share one password", "value": "v"},
             ]
         },
-        {"usage": {"tokens": 500, "totalTokens": 9}},
+        {"usage": {"tokens": 500, "totalTokens": 9, "exposedPasswords": 3}},
         {"edges": [{"node": {"key": "k", "value": "v"}}]},
         {"fields": [{"name": "severity", "value": "high"}, {"key": "status", "value": "open"}]},
     ],
@@ -289,3 +293,12 @@ async def test_graphql_error_without_a_message_is_redacted(call, httpx_mock, mes
     text = (await call("{ a }")).content[0].text
     assert "s3cret" not in text
     assert "visible" in text
+
+
+@pytest.mark.parametrize(
+    "label", ["API Key", "Client Secret", "db password", "My API key", "leaked_credentials"]
+)
+async def test_value_beside_a_secret_label_is_redacted(call, httpx_mock, label):
+    sent = {"settings": [{"name": label, "value": "s3cret"}]}
+    shown = {"settings": [{"name": label, "value": "[redacted]"}]}
+    assert await _redacted(call, httpx_mock, sent) == shown
