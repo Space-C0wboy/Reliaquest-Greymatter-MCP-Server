@@ -8,6 +8,9 @@
 - `incident` returns the text of its comments and `reference_list` the values of its rows. `access_group`, `pod`, `role`,
   `user` and `access_control_policy` return their members. All of them returned only cursors before. `task` still
   returns only the number of comments, and its description now says so.
+- A write that may have run although its reply was lost or incomplete (timeout, 5xx, unreadable reply, GraphQL error with
+  `data`) now says so in its error, so it is checked before it is repeated. A network error names its type (a timeout
+  had no text), and a GraphQL error shows the partial `data` that came with it, for queries too.
 
 ## [0.2.0] - 2026-12-24
 

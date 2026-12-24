@@ -14,3 +14,11 @@ def test_graphql_error_summarizes_messages():
     assert err.errors == errors
     assert "bad enum" in str(err)
     assert "no perms" in str(err)
+
+
+def test_graphql_error_shows_partial_data_redacted():
+    err = GreyMatterGraphQLError(
+        [{"message": "e"}], data={"user": {"id": "u-1", "password": "hunter2"}}
+    )
+    assert "u-1" in str(err)
+    assert "hunter2" not in str(err)

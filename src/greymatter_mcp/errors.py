@@ -15,6 +15,7 @@ transport error but surface a GraphQL validation error straight to the user.
 
 from __future__ import annotations
 
+import json
 from typing import Any
 
 from .redact import redact
@@ -56,16 +57,23 @@ class GreyMatterGraphQLError(RuntimeError):
         errors: The ``errors`` array from the GraphQL response. Each entry is a
             dict that conventionally has a ``message`` key (and possibly more).
         data: The partial ``data`` payload, if the server returned any alongside
-            the errors (GraphQL permits partial results).
+            the errors (GraphQL permits partial results). Shown, redacted, in the message.
+        hint: Advice for the caller, added at the end of the message.
     """
 
-    def __init__(self, errors: list[dict[str, Any]], data: Any = None):
+    def __init__(self, errors: list[dict[str, Any]], data: Any = None, hint: str = ""):
         # Flatten every error's "message" into one semicolon-joined string. Fall
         # back to the redacted entry if an entry lacks "message", and to a generic label if
         # the list somehow yields no text at all.
         messages = (
             "; ".join(str(e.get("message") or redact(e)) for e in errors) or "unknown GraphQL error"
         )
-        super().__init__(f"GraphQL error: {messages}")
+        # The message is all a tool's caller sees, so the partial data has to be in it.
+        partial = (
+            f". Partial data: {json.dumps(redact(data), ensure_ascii=False)}"
+            if data is not None
+            else ""
+        )
+        super().__init__(f"GraphQL error: {messages}{partial}{f'.{hint}' if hint else ''}")
         self.errors = errors  # full list of GraphQL error objects, preserved as-is
         self.data = data  # any partial data the server returned with the errors

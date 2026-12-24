@@ -147,6 +147,40 @@ async def test_mutation_not_retried_on_network_error(httpx_mock):
     await client.close()
 
 
+@pytest.mark.parametrize(
+    ("reply", "warned"),
+    [
+        (httpx.ReadTimeout(""), True),
+        (httpx.ConnectError("boom"), False),  # never sent
+        ({"status_code": 502}, True),
+        ({"status_code": 400, "json": {"message": "bad input"}}, False),
+        ({"text": "<html>"}, True),
+        ({"json": {"errors": [{"message": "e"}], "data": {"addComment": {"id": "c-1"}}}}, True),
+        ({"json": {"errors": [{"message": "e"}], "data": None}}, True),
+        ({"json": {"errors": [{"message": "e"}]}}, False),  # refused before it ran
+    ],
+)
+async def test_a_write_with_an_unknown_outcome_says_so(httpx_mock, reply, warned):
+    if isinstance(reply, Exception):
+        httpx_mock.add_exception(reply)
+    else:
+        httpx_mock.add_response(**reply)
+    async with GreyMatterClient(_cfg()) as client:
+        with pytest.raises((GreyMatterAPIError, GreyMatterGraphQLError)) as caught:
+            await client.execute("mutation m { x }", retryable=False)
+    assert ("may have been applied" in str(caught.value)) is warned
+
+
+async def test_a_query_timeout_is_named_without_a_write_warning(httpx_mock, monkeypatch):
+    monkeypatch.setattr("greymatter_mcp.client.random.uniform", lambda *_: 0)
+    for _ in range(3):
+        httpx_mock.add_exception(httpx.ReadTimeout(""))
+    async with GreyMatterClient(_cfg()) as client:
+        with pytest.raises(GreyMatterAPIError) as caught:
+            await client.execute("query { x }")
+    assert str(caught.value) == "HTTP 0: Network error: ReadTimeout"
+
+
 async def test_query_still_retries_on_502_then_succeeds(httpx_mock):
     # Read operations remain retryable: a 502 followed by a 200 retries and
     # returns the data.
