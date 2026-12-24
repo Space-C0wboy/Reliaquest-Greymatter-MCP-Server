@@ -29,13 +29,14 @@ _SECRET_NAME = re.compile(
 _API_KEY_OBJECT = re.compile(r"api[\W_]?key", re.IGNORECASE)
 # "API key" labels a secret; "Leaked credentials" is an alert title, and its value is data.
 _INCIDENT = re.compile(
-    r"\b(?:leak|stol|steal|theft|expos|compromis|breach|reus|weak|expir|phish|suspicious|invalid)",
+    r"\b(?:leak|stol|steal|theft|exposed|compromised|breach|reused|weak|expired|phish(?:ed|ing)"
+    r"|suspicious|anomalous|unsecured|invalid)",
     re.IGNORECASE,
 )
 # Where an object with a secret name (apiKey, generatePasswordLink, ...) holds the secret itself.
 _SECRET_PARTS = {"value", "key", "link"}
 # Paging layers between such a field and its objects.
-_WRAPPERS = {"edges", "node", "nodes", "items"}
+_WRAPPERS = {"edges", "node", "nodes", "items", "data", "result", "results"}
 
 
 def redact(value: Any, name: str = "", in_secret: bool = False) -> Any:
@@ -71,11 +72,12 @@ def redact(value: Any, name: str = "", in_secret: bool = False) -> Any:
 
 def _any_secret(labels: list[Any]) -> bool:
     return any(
-        isinstance(label, str) and _SECRET_NAME.search(label) and not _is_title(label)
+        isinstance(label, str)
+        and _SECRET_NAME.search(label.rstrip(" :"))
+        and not _is_title(label.rstrip(" :"))
         for label in labels
     )
 
 
 def _is_title(label: str) -> bool:
-    words = len(label.split())
-    return words > 3 or (words > 1 and bool(_INCIDENT.search(label)))
+    return " " in label and bool(_INCIDENT.search(label))

@@ -202,6 +202,30 @@ async def test_secret_named_values_are_redacted(call, httpx_mock, name):
 
 
 @pytest.mark.parametrize(
+    "label",
+    [
+        "AWS Secret Access Key",
+        "Azure AD Client Secret",
+        "LDAP bind account password",
+        "PhishER API Key",
+        "Exposure Management API Key",
+        "API Key:",
+    ],
+)
+async def test_value_beside_a_longer_secret_label_is_redacted(call, httpx_mock, label):
+    data = {"fields": [{"name": label, "value": "s3cret"}]}
+    shown = await _redacted(call, httpx_mock, data)
+    assert shown == {"fields": [{"name": label, "value": "[redacted]"}]}
+
+
+@pytest.mark.parametrize("layer", ["data", "result"])
+async def test_key_one_layer_down_in_an_api_key_field_is_redacted(call, httpx_mock, layer):
+    data = {"apiKeys": {layer: [{"id": "1", "key": "s3cret"}]}}
+    shown = await _redacted(call, httpx_mock, data)
+    assert shown == {"apiKeys": {layer: [{"id": "1", "key": "[redacted]"}]}}
+
+
+@pytest.mark.parametrize(
     "parent",
     [
         {"x": {"__typename": "ApiKey"}},
@@ -236,7 +260,8 @@ async def test_key_of_an_api_key_object_is_redacted(call, httpx_mock, parent):
                 {"key": "Stolen API key", "value": "v"},
                 {"name": "Compromised password", "value": "v"},
                 {"name": "User account with exposed secret", "value": "v"},
-                {"name": "Several hosts share one password", "value": "v"},
+                {"name": "Unsecured Credentials", "value": "v"},
+                {"key": "Anomalous Token", "value": 17},
             ]
         },
         {"usage": {"tokens": 500, "totalTokens": 9, "exposedPasswords": 3}},
