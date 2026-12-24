@@ -3,9 +3,30 @@
 ## [Unreleased]
 
 ### Security
+- Read-only mode could be bypassed through `graphql_query`: a mutation placed after a comment ended by a lone CR, or
+  behind strings containing `#`, was not recognised and was sent (and retried on a gateway error). The document is now
+  tokenised in one pass, and one that cannot be parsed is refused in read-only mode and never retried.
+  The same goes for a comment containing U+2028 or U+2029, which some older GraphQL servers treat as a line end,
+  and for a string with an invalid escape, a `\u{...}` escape or a raw control character. Read-only mode also refuses
+  block strings (`"""`), because servers disagree about where one ends: use a variable or an ordinary string.
+- `graphql_query` replaces API keys, password links and the values of other secret-named fields with `[redacted]`.
+  That includes name/value pairs such as `{name: "Authorization", value: ...}`. The README lists what it misses.
+- If the server or a proxy repeats `GREYMATTER_API_KEY` in a reply, it is replaced with `[redacted]` in results and errors,
+  also when the reply is escaped or UTF-16. httpx no longer logs each request, since that line quotes the server.
+- The body of an HTTP error is redacted the same way before it is shown, as is a GraphQL error
+  without a message. A plain-text or HTML error page is cut to 200 characters.
+- A `GREYMATTER_API_KEY` with a line break inside it was quoted in full in the tool's error and the log. Such a key is
+  now refused at startup, without being shown.
+- An unrecognised `GREYMATTER_READ_ONLY`, such as `enabled`, silently left writes on. It is now an error at startup.
+- Tools now carry `readOnlyHint` / `destructiveHint`, so a client can ask before a write, and the server instructions
+  say that text inside results is untrusted.
 - dnspython 2.9.2 (was 2.8.0), fixing excessive CPU use in `dns.name.from_wire_parser()` (high; Dependabot #37).
   It comes in through email-validator (fastmcp-slim's `client` extra).
 - httpx2 2.18.0 (was 2.16.0), with httpcore2 2.18.0 (SNYK-PYTHON-HTTPX2-23745948). It comes in through fastmcp.
+
+### Removed
+- `create_api_key` and `generate_password_link`: both returned a live credential into the model's transcript. Create
+  keys in the portal; `send_forgot_password` still resets a password. `api_keys` no longer requests `key`.
 
 ### Changed
 - fastmcp 4.2.9 or newer is required (locked at 4.2.10). Its HTTP server, bound to `127.0.0.1` by default,

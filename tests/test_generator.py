@@ -262,3 +262,18 @@ def test_drop_nested_roles_order_handles_order_first_and_alone():
     assert "roles (first: $f)" in out
     assert "b { roles { totalCount } }" in out
     assert "order:" not in out
+
+
+def test_generated_hints_follow_the_operation_kind(tmp_path):
+    items = [
+        {"name": "r", "request": {"body": {"mode": "graphql", "graphql": {"query": q}}}}
+        for q in ("query readIt { a }", "mutation writeIt { a }")
+    ]
+    collection = tmp_path / "c.json"
+    collection.write_text(json.dumps({"item": [{"name": "X", "item": items}]}), encoding="utf-8")
+    _load_generator().generate(collection, tmp_path / "out", tmp_path / "E.md")
+    lines = (tmp_path / "out" / "x.py").read_text(encoding="utf-8").splitlines()
+    (read,) = [line for line in lines if '@mcp.tool(name="read_it"' in line]
+    (write,) = [line for line in lines if '@mcp.tool(name="write_it"' in line]
+    assert '"readOnlyHint": True' in read
+    assert '"readOnlyHint": False, "destructiveHint": True' in write

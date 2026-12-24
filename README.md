@@ -7,7 +7,7 @@
 
 A [Model Context Protocol](https://modelcontextprotocol.io) server that exposes the
 **ReliaQuest GreyMatter** Self-Service GraphQL API to AI assistants. It provides
-**146 tools across 22 domains** — Incidents, Tasks, Detections, Playbooks, Cases, DRP
+**144 tools across 22 domains** — Incidents, Tasks, Detections, Playbooks, Cases, DRP
 Alerts, Assets, Identities, Reference Lists, Users, and more — plus a generic
 `graphql_query` escape hatch for anything not covered by a dedicated tool. The tool set
 is generated directly from the vendor's API collection, so it stays faithful to the real
@@ -47,7 +47,7 @@ API surface, and it has been verified against the live GraphQL schema.
 
 ## Tools
 
-146 tools across 22 domains (56 queries + 90 mutations), plus the `graphql_query` escape
+144 tools across 22 domains (56 queries + 88 mutations), plus the `graphql_query` escape
 hatch. In read-only mode only the 56 queries (and a query-only `graphql_query`) are
 registered.
 
@@ -62,10 +62,10 @@ registered.
 | DRP Access Control | 3 | 4 | `access_control_policies`, `access_control_resources`, `create_access_control_policy` |
 | Access Groups | 7 | 9 | `access_groups`, `pods`, `roles`, `permissions`, `create_role`, `update_pod` |
 | Reference Lists | 2 | 9 | `reference_lists`, `reference_list`, `create_reference_list_row`, `update_reference_list_column` |
-| Users | 2 | 9 | `me`, `user`, `create_user`, `disable_user`, `reset_mfa`, `resend_invite` |
+| Users | 2 | 8 | `me`, `user`, `create_user`, `disable_user`, `reset_mfa`, `resend_invite` |
 | Discover Tasks | 2 | 3 | `discover_tasks`, `discover_task`, `assign_discover_task`, `close_discover_task` |
 | Emergency Contacts | 2 | 4 | `emergency_contacts`, `create_emergency_contact`, `update_call_order` |
-| API Keys | 1 | 3 | `api_keys`, `create_api_key`, `delete_api_key_by_id` |
+| API Keys | 1 | 2 | `api_keys`, `delete_api_key_by_id` |
 | Assets | 1 | 1 | `assets`, `delete_asset` |
 | Customer | 2 | 0 | `customer`, `customers` |
 | Identities | 1 | 0 | `identities` |
@@ -76,7 +76,7 @@ registered.
 | User Activity | 1 | 0 | `audits` |
 | Utilities | 2 | 0 | `rate_limit`, `node` |
 
-**146 tools total.** Highlights:
+**144 tools total.** Highlights:
 
 - **List queries** (`incidents`, `tasks`, `assets`, `detection_rules`, `cases`, …) are
   Relay-paginated — pass `first`/`after` and read `edges`, `pageInfo`, and `totalCount`.
@@ -94,6 +94,8 @@ registered.
   and `playbook_run` read execution results.
 - **`graphql_query` escape hatch** runs an arbitrary GraphQL document for anything without
   a dedicated tool. In read-only mode it rejects mutations.
+- **No dedicated tool returns a live credential.** There is no `create_api_key` or `generate_password_link`
+  (create keys in the portal, use `send_forgot_password` for resets), and `api_keys` omits `key`.
 - **`customer_slug` on every tool** overrides the `x-reliaquest-customer` (OpCo) header for
   that single call — see [Multi-OpCo](#multi-opco-header-slug).
 - **`rate_limit`** reports your remaining API budget (the API allows 5000 points/hour per
@@ -144,7 +146,7 @@ Copy `.env.example` to `.env` and set:
 | `GREYMATTER_API_KEY` | **yes** | — | Your GreyMatter API key (Settings → API Key Management) |
 | `GREYMATTER_BASE_URL` | no | `https://greymatter.myreliaquest.com/graphql` | GraphQL endpoint |
 | `GREYMATTER_CUSTOMER_SLUG` | no | _(none)_ | Default `x-reliaquest-customer` (OpCo) header for multi-OpCo accounts |
-| `GREYMATTER_READ_ONLY` | no | `false` | When true, no mutation tools are registered and `graphql_query` rejects mutations |
+| `GREYMATTER_READ_ONLY` | no | `false` | When true, no mutation tools are registered and `graphql_query` rejects mutations. Accepts `1/true/yes/on` or `0/false/no/off`; empty means `false`, anything else stops the server |
 | `GREYMATTER_TIMEOUT` | no | `60` | Request timeout in seconds (some mutations are slow server-side) |
 | `LOG_LEVEL` | no | `INFO` | Logging level |
 | `MCP_HTTP_HOST` / `MCP_HTTP_PORT` | no | `127.0.0.1:8765` | HTTP transport bind |
@@ -165,7 +167,10 @@ Set `GREYMATTER_READ_ONLY=true` to run the server safely against production. In 
 
 - **No mutation tools are registered** — only the 56 query tools are exposed.
 - **The `graphql_query` escape hatch rejects mutations**, so it can only run read
-  operations (robust against fragment- or BOM-prefixed mutation documents).
+  operations. A document it cannot parse is refused too, and so is one with a block string (`"""`): pass the text
+  as a variable or in an ordinary string.
+- **`graphql_query` redacts secrets in either mode**: API keys, password links and other secret-named fields come
+  back as `[redacted]`. See [Known limitations](#known-limitations) for what it misses.
 
 Read-only mode is strongly recommended for analyst-assistant, dashboard, and reporting use
 cases where the model should never be able to change state.
@@ -245,6 +250,19 @@ top-level list and `first`/`first1`/`first2` for nested connections). Always set
 **outer** page-size parameter to bound results; leaving it unset can return very large
 responses and time out. For heavy queries (e.g. `playbook_run_filter_data`), raise
 `GREYMATTER_TIMEOUT`.
+
+**Redaction goes by field name, so it cannot be complete.** `graphql_query` blanks values whose field name ends like a
+secret (`password`, `authToken`, `apiKey`, ...) or that sit beside such a `name`, `key` or `field`, and the `key` of an
+API key object. It does not catch:
+
+- a field renamed with a GraphQL alias;
+- `key` read through a generic field, such as `node(id: ...) { ... on ApiKey { key } }`, unless `__typename` is selected;
+- the value beside a `name` that names an incident, such as "Leaked credentials" or "Stolen API key";
+- a secret under a name that does not look like one, or in an unusual field of a secret-named object;
+- a secret inside a longer text: a URL, a comment, a JSON string, or the message of an API error;
+- anything returned by the dedicated tools, which are not redacted.
+
+It prevents accidents. What the API key is allowed to do is the real limit, so give it only the permissions it needs.
 
 ## Example prompts
 

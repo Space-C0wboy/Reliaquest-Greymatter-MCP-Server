@@ -36,7 +36,7 @@ _DOC: dict[str, str] = {
 def register(mcp: FastMCP, *, read_only: bool) -> None:
     # --- Queries (always registered) ---
     # greymatterField (query) — GraphQL operation, tool name "greymatter_field"
-    @mcp.tool(name="greymatter_field", description="Fields \u00b7 query greymatterField. Variables: by. Example variables: {\"by\":{\"id\":\"<ID HERE>\",\"name\":\"\"}}")
+    @mcp.tool(name="greymatter_field", description="Fields \u00b7 query greymatterField. Variables: by. Example variables: {\"by\":{\"id\":\"<ID HERE>\",\"name\":\"\"}}", annotations={"readOnlyHint": True})
     async def greymatter_field(
         by: Annotated[Any, Field(description="GraphQL: GreyMatterFieldBy!")],
         customer_slug: Annotated[str | None, Field(default=None, description="Override the x-reliaquest-customer (OpCo) header.")] = None,
@@ -44,7 +44,7 @@ def register(mcp: FastMCP, *, read_only: bool) -> None:
         return await execute_operation(_DOC["greymatterField"], {"by": by}, customer_slug=customer_slug)
 
     # greymatterFields (query) — GraphQL operation, tool name "greymatter_fields"
-    @mcp.tool(name="greymatter_fields", description="Fields \u00b7 query greymatterFields. Variables: after, filter, first, order. Example variables: {\"after\":\"T18w\",\"filter\":{\"ids\":[\"<ID HERE>\"],\"search\":\"\"},\"first\":10,\"order\":{\"direction\":\"ASC\",\"orderBy\":\"NAME\"}}")
+    @mcp.tool(name="greymatter_fields", description="Fields \u00b7 query greymatterFields. Variables: after, filter, first, order. Example variables: {\"after\":\"T18w\",\"filter\":{\"ids\":[\"<ID HERE>\"],\"search\":\"\"},\"first\":10,\"order\":{\"direction\":\"ASC\",\"orderBy\":\"NAME\"}}", annotations={"readOnlyHint": True})
     async def greymatter_fields(
         after: Annotated[str | None, Field(default=None, description="GraphQL: String")] = None,
         filter: Annotated[Any | None, Field(default=None, description="GraphQL: GreyMatterFieldFilter")] = None,

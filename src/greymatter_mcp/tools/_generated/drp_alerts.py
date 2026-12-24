@@ -51,7 +51,7 @@ _DOC: dict[str, str] = {
 def register(mcp: FastMCP, *, read_only: bool) -> None:
     # --- Queries (always registered) ---
     # drpAlert (query) — GraphQL operation, tool name "drp_alert"
-    @mcp.tool(name="drp_alert", description="DRP Alerts \u00b7 query drpAlert. Variables: after, first, after1, first1, by. Example variables: {\"after\":\"T18w\",\"first\":10,\"after1\":\"T18w\",\"first1\":10,\"by\":{\"id\":\"<ID HERE>\",\"shortCode\":\"\"}}")
+    @mcp.tool(name="drp_alert", description="DRP Alerts \u00b7 query drpAlert. Variables: after, first, after1, first1, by. Example variables: {\"after\":\"T18w\",\"first\":10,\"after1\":\"T18w\",\"first1\":10,\"by\":{\"id\":\"<ID HERE>\",\"shortCode\":\"\"}}", annotations={"readOnlyHint": True})
     async def drp_alert(
         after: Annotated[str | None, Field(default=None, description="GraphQL: String")] = None,
         first: Annotated[int | None, Field(default=None, description="GraphQL: Int")] = None,
@@ -63,7 +63,7 @@ def register(mcp: FastMCP, *, read_only: bool) -> None:
         return await execute_operation(_DOC["drpAlert"], {"after": after, "first": first, "after1": after1, "first1": first1, "by": by}, customer_slug=customer_slug)
 
     # drpAlerts (query) — GraphQL operation, tool name "drp_alerts"
-    @mcp.tool(name="drp_alerts", description="DRP Alerts \u00b7 query drpAlerts. Variables: after, filter, first, orderBy. Example variables: {\"after\":\"T18w\",\"filter\":{\"active\":true,\"alertExternalIds\":[\"<ID HERE>\"],\"alertFingerprints\":[\"\"],\"assetLabelIds\":[\"<ID HERE>\"],\"assetSerialIds\":[\"<ID HERE>\"],\"assetTypes\":[\"ACCESS_KEY\"],\"assignees\":{\"assignees\":[\"<ID HERE>\"],\"includeUnassigned\":true},\"changed\":\"\",\"classificationsAndRiskFactors\":...")
+    @mcp.tool(name="drp_alerts", description="DRP Alerts \u00b7 query drpAlerts. Variables: after, filter, first, orderBy. Example variables: {\"after\":\"T18w\",\"filter\":{\"active\":true,\"alertExternalIds\":[\"<ID HERE>\"],\"alertFingerprints\":[\"\"],\"assetLabelIds\":[\"<ID HERE>\"],\"assetSerialIds\":[\"<ID HERE>\"],\"assetTypes\":[\"ACCESS_KEY\"],\"assignees\":{\"assignees\":[\"<ID HERE>\"],\"includeUnassigned\":true},\"changed\":\"\",\"classificationsAndRiskFactors\":...", annotations={"readOnlyHint": True})
     async def drp_alerts(
         after: Annotated[str | None, Field(default=None, description="GraphQL: String")] = None,
         filter: Annotated[Any | None, Field(default=None, description="GraphQL: DrpReportTriageItemViewFilterInput")] = None,
@@ -76,7 +76,7 @@ def register(mcp: FastMCP, *, read_only: bool) -> None:
     if not read_only:
         # --- Mutations (registered only when read_only is False) ---
         # addDrpAlertComment (mutation) — GraphQL operation, tool name "add_drp_alert_comment"
-        @mcp.tool(name="add_drp_alert_comment", description="DRP Alerts \u00b7 mutation addDrpAlertComment. Variables: input. Example variables: {\"input\":{\"comment\":\"\",\"drpAlertBy\":{\"id\":\"<ID HERE>\",\"shortCode\":\"\"}}}")
+        @mcp.tool(name="add_drp_alert_comment", description="DRP Alerts \u00b7 mutation addDrpAlertComment. Variables: input. Example variables: {\"input\":{\"comment\":\"\",\"drpAlertBy\":{\"id\":\"<ID HERE>\",\"shortCode\":\"\"}}}", annotations={"readOnlyHint": False, "destructiveHint": True})
         async def add_drp_alert_comment(
             input: Annotated[Any, Field(description="GraphQL: DrpAlertCommentInput!")],
             customer_slug: Annotated[str | None, Field(default=None, description="Override the x-reliaquest-customer (OpCo) header.")] = None,
@@ -84,7 +84,7 @@ def register(mcp: FastMCP, *, read_only: bool) -> None:
             return await execute_operation(_DOC["addDrpAlertComment"], {"input": input}, customer_slug=customer_slug)
 
         # assignDRPAlert (mutation) — GraphQL operation, tool name "assign_drp_alert"
-        @mcp.tool(name="assign_drp_alert", description="DRP Alerts \u00b7 mutation assignDRPAlert. Variables: input. Example variables: {\"input\":{\"assignee\":\"<ID HERE>\",\"comment\":\"\",\"shortCode\":\"\"}}")
+        @mcp.tool(name="assign_drp_alert", description="DRP Alerts \u00b7 mutation assignDRPAlert. Variables: input. Example variables: {\"input\":{\"assignee\":\"<ID HERE>\",\"comment\":\"\",\"shortCode\":\"\"}}", annotations={"readOnlyHint": False, "destructiveHint": True})
         async def assign_drp_alert(
             input: Annotated[Any, Field(description="GraphQL: DRPAlertAssignmentInput!")],
             customer_slug: Annotated[str | None, Field(default=None, description="Override the x-reliaquest-customer (OpCo) header.")] = None,
@@ -92,7 +92,7 @@ def register(mcp: FastMCP, *, read_only: bool) -> None:
             return await execute_operation(_DOC["assignDRPAlert"], {"input": input}, customer_slug=customer_slug)
 
         # assignDRPAlerts (mutation) — GraphQL operation, tool name "assign_drp_alerts"
-        @mcp.tool(name="assign_drp_alerts", description="DRP Alerts \u00b7 mutation assignDRPAlerts. Variables: input. Example variables: {\"input\":{\"assignee\":\"<ID HERE>\",\"comment\":\"\",\"filter\":{\"active\":true,\"alertExternalIds\":[\"<ID HERE>\"],\"alertFingerprints\":[\"\"],\"assetLabelIds\":[\"<ID HERE>\"],\"assetSerialIds\":[\"<ID HERE>\"],\"assetTypes\":[\"ACCESS_KEY\"],\"assignees\":{\"assignees\":[\"<ID HERE>\"],\"includeUnassigned\":true},\"changed\":\"\",\"c...")
+        @mcp.tool(name="assign_drp_alerts", description="DRP Alerts \u00b7 mutation assignDRPAlerts. Variables: input. Example variables: {\"input\":{\"assignee\":\"<ID HERE>\",\"comment\":\"\",\"filter\":{\"active\":true,\"alertExternalIds\":[\"<ID HERE>\"],\"alertFingerprints\":[\"\"],\"assetLabelIds\":[\"<ID HERE>\"],\"assetSerialIds\":[\"<ID HERE>\"],\"assetTypes\":[\"ACCESS_KEY\"],\"assignees\":{\"assignees\":[\"<ID HERE>\"],\"includeUnassigned\":true},\"changed\":\"\",\"c...", annotations={"readOnlyHint": False, "destructiveHint": True})
         async def assign_drp_alerts(
             input: Annotated[Any, Field(description="GraphQL: DRPAlertBulkAssignmentInput!")],
             customer_slug: Annotated[str | None, Field(default=None, description="Override the x-reliaquest-customer (OpCo) header.")] = None,
@@ -100,7 +100,7 @@ def register(mcp: FastMCP, *, read_only: bool) -> None:
             return await execute_operation(_DOC["assignDRPAlerts"], {"input": input}, customer_slug=customer_slug)
 
         # bulkAddDrpAlertComment (mutation) — GraphQL operation, tool name "bulk_add_drp_alert_comment"
-        @mcp.tool(name="bulk_add_drp_alert_comment", description="DRP Alerts \u00b7 mutation bulkAddDrpAlertComment. Variables: input. Example variables: {\"input\":{\"bulkCommentBy\":{\"filter\":{\"active\":true,\"alertExternalIds\":[\"<ID HERE>\"],\"alertFingerprints\":[\"\"],\"assetLabelIds\":[\"<ID HERE>\"],\"assetSerialIds\":[\"<ID HERE>\"],\"assetTypes\":[\"ACCESS_KEY\"],\"assignees\":{\"assignees\":[\"<ID HERE>\"],\"includeUnassigned\":true},\"changed\":\"\",\"classificationsAndRi...")
+        @mcp.tool(name="bulk_add_drp_alert_comment", description="DRP Alerts \u00b7 mutation bulkAddDrpAlertComment. Variables: input. Example variables: {\"input\":{\"bulkCommentBy\":{\"filter\":{\"active\":true,\"alertExternalIds\":[\"<ID HERE>\"],\"alertFingerprints\":[\"\"],\"assetLabelIds\":[\"<ID HERE>\"],\"assetSerialIds\":[\"<ID HERE>\"],\"assetTypes\":[\"ACCESS_KEY\"],\"assignees\":{\"assignees\":[\"<ID HERE>\"],\"includeUnassigned\":true},\"changed\":\"\",\"classificationsAndRi...", annotations={"readOnlyHint": False, "destructiveHint": True})
         async def bulk_add_drp_alert_comment(
             input: Annotated[Any, Field(description="GraphQL: DrpAlertBulkCommentInput!")],
             customer_slug: Annotated[str | None, Field(default=None, description="Override the x-reliaquest-customer (OpCo) header.")] = None,
@@ -108,7 +108,7 @@ def register(mcp: FastMCP, *, read_only: bool) -> None:
             return await execute_operation(_DOC["bulkAddDrpAlertComment"], {"input": input}, customer_slug=customer_slug)
 
         # bulkCloseDrpAlerts (mutation) — GraphQL operation, tool name "bulk_close_drp_alerts"
-        @mcp.tool(name="bulk_close_drp_alerts", description="DRP Alerts \u00b7 mutation bulkCloseDrpAlerts. Variables: input. Example variables: {\"input\":{\"comment\":\"\",\"drpAlertIds\":[\"<ID HERE>\"]}}")
+        @mcp.tool(name="bulk_close_drp_alerts", description="DRP Alerts \u00b7 mutation bulkCloseDrpAlerts. Variables: input. Example variables: {\"input\":{\"comment\":\"\",\"drpAlertIds\":[\"<ID HERE>\"]}}", annotations={"readOnlyHint": False, "destructiveHint": True})
         async def bulk_close_drp_alerts(
             input: Annotated[Any, Field(description="GraphQL: BulkCloseDrpAlertsInput!")],
             customer_slug: Annotated[str | None, Field(default=None, description="Override the x-reliaquest-customer (OpCo) header.")] = None,
@@ -116,7 +116,7 @@ def register(mcp: FastMCP, *, read_only: bool) -> None:
             return await execute_operation(_DOC["bulkCloseDrpAlerts"], {"input": input}, customer_slug=customer_slug)
 
         # bulkUpdateDrpAlertState (mutation) — GraphQL operation, tool name "bulk_update_drp_alert_state"
-        @mcp.tool(name="bulk_update_drp_alert_state", description="DRP Alerts \u00b7 mutation bulkUpdateDrpAlertState. Variables: input. Example variables: {\"input\":{\"comment\":\"\",\"filter\":{\"active\":true,\"alertExternalIds\":[\"<ID HERE>\"],\"alertFingerprints\":[\"\"],\"assetLabelIds\":[\"<ID HERE>\"],\"assetSerialIds\":[\"<ID HERE>\"],\"assetTypes\":[\"ACCESS_KEY\"],\"assignees\":{\"assignees\":[\"<ID HERE>\"],\"includeUnassigned\":true},\"changed\":\"\",\"classificationsAndRiskFa...")
+        @mcp.tool(name="bulk_update_drp_alert_state", description="DRP Alerts \u00b7 mutation bulkUpdateDrpAlertState. Variables: input. Example variables: {\"input\":{\"comment\":\"\",\"filter\":{\"active\":true,\"alertExternalIds\":[\"<ID HERE>\"],\"alertFingerprints\":[\"\"],\"assetLabelIds\":[\"<ID HERE>\"],\"assetSerialIds\":[\"<ID HERE>\"],\"assetTypes\":[\"ACCESS_KEY\"],\"assignees\":{\"assignees\":[\"<ID HERE>\"],\"includeUnassigned\":true},\"changed\":\"\",\"classificationsAndRiskFa...", annotations={"readOnlyHint": False, "destructiveHint": True})
         async def bulk_update_drp_alert_state(
             input: Annotated[Any, Field(description="GraphQL: BulkUpdateDrpAlertStateInput!")],
             customer_slug: Annotated[str | None, Field(default=None, description="Override the x-reliaquest-customer (OpCo) header.")] = None,
@@ -124,7 +124,7 @@ def register(mcp: FastMCP, *, read_only: bool) -> None:
             return await execute_operation(_DOC["bulkUpdateDrpAlertState"], {"input": input}, customer_slug=customer_slug)
 
         # deleteDrpAlertComment (mutation) — GraphQL operation, tool name "delete_drp_alert_comment"
-        @mcp.tool(name="delete_drp_alert_comment", description="DRP Alerts \u00b7 mutation deleteDrpAlertComment. Variables: input. Example variables: {\"input\":{\"drpAlertComment\":\"<ID HERE>\"}}")
+        @mcp.tool(name="delete_drp_alert_comment", description="DRP Alerts \u00b7 mutation deleteDrpAlertComment. Variables: input. Example variables: {\"input\":{\"drpAlertComment\":\"<ID HERE>\"}}", annotations={"readOnlyHint": False, "destructiveHint": True})
         async def delete_drp_alert_comment(
             input: Annotated[Any, Field(description="GraphQL: DrpAlertDeleteCommentInput!")],
             customer_slug: Annotated[str | None, Field(default=None, description="Override the x-reliaquest-customer (OpCo) header.")] = None,
@@ -132,7 +132,7 @@ def register(mcp: FastMCP, *, read_only: bool) -> None:
             return await execute_operation(_DOC["deleteDrpAlertComment"], {"input": input}, customer_slug=customer_slug)
 
         # unWatchDRPAlert (mutation) — GraphQL operation, tool name "un_watch_drp_alert"
-        @mcp.tool(name="un_watch_drp_alert", description="DRP Alerts \u00b7 mutation unWatchDRPAlert. Variables: shortCode. Example variables: {\"shortCode\":\"\"}")
+        @mcp.tool(name="un_watch_drp_alert", description="DRP Alerts \u00b7 mutation unWatchDRPAlert. Variables: shortCode. Example variables: {\"shortCode\":\"\"}", annotations={"readOnlyHint": False, "destructiveHint": True})
         async def un_watch_drp_alert(
             shortCode: Annotated[str, Field(description="GraphQL: String!")],
             customer_slug: Annotated[str | None, Field(default=None, description="Override the x-reliaquest-customer (OpCo) header.")] = None,
@@ -140,7 +140,7 @@ def register(mcp: FastMCP, *, read_only: bool) -> None:
             return await execute_operation(_DOC["unWatchDRPAlert"], {"shortCode": shortCode}, customer_slug=customer_slug)
 
         # unWatchDRPAlerts (mutation) — GraphQL operation, tool name "un_watch_drp_alerts"
-        @mcp.tool(name="un_watch_drp_alerts", description="DRP Alerts \u00b7 mutation unWatchDRPAlerts. Variables: input. Example variables: {\"input\":{\"comment\":\"\",\"filter\":{\"active\":true,\"alertExternalIds\":[\"<ID HERE>\"],\"alertFingerprints\":[\"\"],\"assetLabelIds\":[\"<ID HERE>\"],\"assetSerialIds\":[\"<ID HERE>\"],\"assetTypes\":[\"ACCESS_KEY\"],\"assignees\":{\"assignees\":[\"<ID HERE>\"],\"includeUnassigned\":true},\"changed\":\"\",\"classificationsAndRiskFa...")
+        @mcp.tool(name="un_watch_drp_alerts", description="DRP Alerts \u00b7 mutation unWatchDRPAlerts. Variables: input. Example variables: {\"input\":{\"comment\":\"\",\"filter\":{\"active\":true,\"alertExternalIds\":[\"<ID HERE>\"],\"alertFingerprints\":[\"\"],\"assetLabelIds\":[\"<ID HERE>\"],\"assetSerialIds\":[\"<ID HERE>\"],\"assetTypes\":[\"ACCESS_KEY\"],\"assignees\":{\"assignees\":[\"<ID HERE>\"],\"includeUnassigned\":true},\"changed\":\"\",\"classificationsAndRiskFa...", annotations={"readOnlyHint": False, "destructiveHint": True})
         async def un_watch_drp_alerts(
             input: Annotated[Any, Field(description="GraphQL: DRPAlertBulkUnwatchInput!")],
             customer_slug: Annotated[str | None, Field(default=None, description="Override the x-reliaquest-customer (OpCo) header.")] = None,
@@ -148,7 +148,7 @@ def register(mcp: FastMCP, *, read_only: bool) -> None:
             return await execute_operation(_DOC["unWatchDRPAlerts"], {"input": input}, customer_slug=customer_slug)
 
         # unassignDRPAlert (mutation) — GraphQL operation, tool name "unassign_drp_alert"
-        @mcp.tool(name="unassign_drp_alert", description="DRP Alerts \u00b7 mutation unassignDRPAlert. Variables: input. Example variables: {\"input\":{\"comment\":\"\",\"shortCode\":\"\"}}")
+        @mcp.tool(name="unassign_drp_alert", description="DRP Alerts \u00b7 mutation unassignDRPAlert. Variables: input. Example variables: {\"input\":{\"comment\":\"\",\"shortCode\":\"\"}}", annotations={"readOnlyHint": False, "destructiveHint": True})
         async def unassign_drp_alert(
             input: Annotated[Any, Field(description="GraphQL: DRPAlertUnassignmentInput!")],
             customer_slug: Annotated[str | None, Field(default=None, description="Override the x-reliaquest-customer (OpCo) header.")] = None,
@@ -156,7 +156,7 @@ def register(mcp: FastMCP, *, read_only: bool) -> None:
             return await execute_operation(_DOC["unassignDRPAlert"], {"input": input}, customer_slug=customer_slug)
 
         # unassignDRPAlerts (mutation) — GraphQL operation, tool name "unassign_drp_alerts"
-        @mcp.tool(name="unassign_drp_alerts", description="DRP Alerts \u00b7 mutation unassignDRPAlerts. Variables: input. Example variables: {\"input\":{\"comment\":\"\",\"filter\":{\"active\":true,\"alertExternalIds\":[\"<ID HERE>\"],\"alertFingerprints\":[\"\"],\"assetLabelIds\":[\"<ID HERE>\"],\"assetSerialIds\":[\"<ID HERE>\"],\"assetTypes\":[\"ACCESS_KEY\"],\"assignees\":{\"assignees\":[\"<ID HERE>\"],\"includeUnassigned\":true},\"changed\":\"\",\"classificationsAndRiskFa...")
+        @mcp.tool(name="unassign_drp_alerts", description="DRP Alerts \u00b7 mutation unassignDRPAlerts. Variables: input. Example variables: {\"input\":{\"comment\":\"\",\"filter\":{\"active\":true,\"alertExternalIds\":[\"<ID HERE>\"],\"alertFingerprints\":[\"\"],\"assetLabelIds\":[\"<ID HERE>\"],\"assetSerialIds\":[\"<ID HERE>\"],\"assetTypes\":[\"ACCESS_KEY\"],\"assignees\":{\"assignees\":[\"<ID HERE>\"],\"includeUnassigned\":true},\"changed\":\"\",\"classificationsAndRiskFa...", annotations={"readOnlyHint": False, "destructiveHint": True})
         async def unassign_drp_alerts(
             input: Annotated[Any, Field(description="GraphQL: DRPAlertBulkUnassignmentInput!")],
             customer_slug: Annotated[str | None, Field(default=None, description="Override the x-reliaquest-customer (OpCo) header.")] = None,
@@ -164,7 +164,7 @@ def register(mcp: FastMCP, *, read_only: bool) -> None:
             return await execute_operation(_DOC["unassignDRPAlerts"], {"input": input}, customer_slug=customer_slug)
 
         # updateDrpAlertComment (mutation) — GraphQL operation, tool name "update_drp_alert_comment"
-        @mcp.tool(name="update_drp_alert_comment", description="DRP Alerts \u00b7 mutation updateDrpAlertComment. Variables: input. Example variables: {\"input\":{\"comment\":\"\",\"drpAlertComment\":\"<ID HERE>\"}}")
+        @mcp.tool(name="update_drp_alert_comment", description="DRP Alerts \u00b7 mutation updateDrpAlertComment. Variables: input. Example variables: {\"input\":{\"comment\":\"\",\"drpAlertComment\":\"<ID HERE>\"}}", annotations={"readOnlyHint": False, "destructiveHint": True})
         async def update_drp_alert_comment(
             input: Annotated[Any, Field(description="GraphQL: DrpAlertUpdateCommentInput!")],
             customer_slug: Annotated[str | None, Field(default=None, description="Override the x-reliaquest-customer (OpCo) header.")] = None,
@@ -172,7 +172,7 @@ def register(mcp: FastMCP, *, read_only: bool) -> None:
             return await execute_operation(_DOC["updateDrpAlertComment"], {"input": input}, customer_slug=customer_slug)
 
         # updateDrpAlertState (mutation) — GraphQL operation, tool name "update_drp_alert_state"
-        @mcp.tool(name="update_drp_alert_state", description="DRP Alerts \u00b7 mutation updateDrpAlertState. Variables: input. Example variables: {\"input\":{\"comment\":\"\",\"drpAlert\":\"<ID HERE>\",\"state\":\"IN_PROGRESS\"}}")
+        @mcp.tool(name="update_drp_alert_state", description="DRP Alerts \u00b7 mutation updateDrpAlertState. Variables: input. Example variables: {\"input\":{\"comment\":\"\",\"drpAlert\":\"<ID HERE>\",\"state\":\"IN_PROGRESS\"}}", annotations={"readOnlyHint": False, "destructiveHint": True})
         async def update_drp_alert_state(
             input: Annotated[Any, Field(description="GraphQL: UpdateDrpAlertStateInput!")],
             customer_slug: Annotated[str | None, Field(default=None, description="Override the x-reliaquest-customer (OpCo) header.")] = None,
@@ -180,7 +180,7 @@ def register(mcp: FastMCP, *, read_only: bool) -> None:
             return await execute_operation(_DOC["updateDrpAlertState"], {"input": input}, customer_slug=customer_slug)
 
         # watchDRPAlert (mutation) — GraphQL operation, tool name "watch_drp_alert"
-        @mcp.tool(name="watch_drp_alert", description="DRP Alerts \u00b7 mutation watchDRPAlert. Variables: after, filter, first, order, after1, filter1, first1, order1, after2, filter2, first2, shortCode. Example variables: {\"after\":\"T18w\",\"filter\":{\"customers\":[\"<ID HERE>\"],\"ids\":[\"<ID HERE>\"],\"name\":\"\",\"pods\":[\"<ID HERE>\"],\"roles\":[\"<ID HERE>\"],\"users\":[\"<ID HERE>\"]},\"first\":10,\"order\":{\"direction\":\"ASC\",\"orderBy\":\"NAME\"},\"after1\":\"T18w\",\"filter1\":{\"accessGroups\":[\"<ID HERE>\"],\"customers\":[\"<ID HERE>\"],\"ids\":[\"<ID...")
+        @mcp.tool(name="watch_drp_alert", description="DRP Alerts \u00b7 mutation watchDRPAlert. Variables: after, filter, first, order, after1, filter1, first1, order1, after2, filter2, first2, shortCode. Example variables: {\"after\":\"T18w\",\"filter\":{\"customers\":[\"<ID HERE>\"],\"ids\":[\"<ID HERE>\"],\"name\":\"\",\"pods\":[\"<ID HERE>\"],\"roles\":[\"<ID HERE>\"],\"users\":[\"<ID HERE>\"]},\"first\":10,\"order\":{\"direction\":\"ASC\",\"orderBy\":\"NAME\"},\"after1\":\"T18w\",\"filter1\":{\"accessGroups\":[\"<ID HERE>\"],\"customers\":[\"<ID HERE>\"],\"ids\":[\"<ID...", annotations={"readOnlyHint": False, "destructiveHint": True})
         async def watch_drp_alert(
             shortCode: Annotated[str, Field(description="GraphQL: String!")],
             after: Annotated[str | None, Field(default=None, description="GraphQL: String")] = None,
@@ -199,7 +199,7 @@ def register(mcp: FastMCP, *, read_only: bool) -> None:
             return await execute_operation(_DOC["watchDRPAlert"], {"shortCode": shortCode, "after": after, "filter": filter, "first": first, "order": order, "after1": after1, "filter1": filter1, "first1": first1, "order1": order1, "after2": after2, "filter2": filter2, "first2": first2}, customer_slug=customer_slug)
 
         # watchDRPAlerts (mutation) — GraphQL operation, tool name "watch_drp_alerts"
-        @mcp.tool(name="watch_drp_alerts", description="DRP Alerts \u00b7 mutation watchDRPAlerts. Variables: input. Example variables: {\"input\":{\"filter\":{\"active\":true,\"alertExternalIds\":[\"<ID HERE>\"],\"alertFingerprints\":[\"\"],\"assetLabelIds\":[\"<ID HERE>\"],\"assetSerialIds\":[\"<ID HERE>\"],\"assetTypes\":[\"ACCESS_KEY\"],\"assignees\":{\"assignees\":[\"<ID HERE>\"],\"includeUnassigned\":true},\"changed\":\"\",\"classificationsAndRiskFactors\":{\"clas...")
+        @mcp.tool(name="watch_drp_alerts", description="DRP Alerts \u00b7 mutation watchDRPAlerts. Variables: input. Example variables: {\"input\":{\"filter\":{\"active\":true,\"alertExternalIds\":[\"<ID HERE>\"],\"alertFingerprints\":[\"\"],\"assetLabelIds\":[\"<ID HERE>\"],\"assetSerialIds\":[\"<ID HERE>\"],\"assetTypes\":[\"ACCESS_KEY\"],\"assignees\":{\"assignees\":[\"<ID HERE>\"],\"includeUnassigned\":true},\"changed\":\"\",\"classificationsAndRiskFactors\":{\"clas...", annotations={"readOnlyHint": False, "destructiveHint": True})
         async def watch_drp_alerts(
             input: Annotated[Any, Field(description="GraphQL: DRPAlertBulkWatchInput!")],
             customer_slug: Annotated[str | None, Field(default=None, description="Override the x-reliaquest-customer (OpCo) header.")] = None,

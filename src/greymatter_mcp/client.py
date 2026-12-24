@@ -27,6 +27,7 @@ import httpx
 from . import __version__
 from .config import Config, get_config
 from .errors import GreyMatterAPIError, GreyMatterGraphQLError
+from .redact import redact
 
 logger = logging.getLogger(__name__)
 
@@ -38,6 +39,8 @@ _RETRYABLE_STATUS_CODES = frozenset({429, 500, 502, 503, 504})
 # Total number of attempts (not retries-after-the-first); with 3 we try once
 # and then retry at most twice before giving up.
 _MAX_RETRIES = 3
+# A text or HTML error page cannot be redacted by field name, so show only its start.
+_MAX_ERROR_TEXT = 200
 # Upper bound on how long we are willing to honor a server-provided
 # ``Retry-After`` header. Without a cap, a misbehaving or hostile upstream
 # could send ``Retry-After: 86400`` and effectively park the whole MCP server
@@ -178,6 +181,16 @@ class GreyMatterClient:
         slug = customer_slug or self._config.customer_slug
         return {"x-reliaquest-customer": slug} if slug else {}
 
+    def _hide_key(self, value: Any) -> Any:
+        """Blank our own key in decoded text or JSON, in case the server or a proxy repeats it."""
+        if isinstance(value, str):
+            return value.replace(self._config.api_key, "[redacted]")
+        if isinstance(value, list):
+            return [self._hide_key(v) for v in value]
+        if isinstance(value, dict):
+            return {self._hide_key(k): self._hide_key(v) for k, v in value.items()}
+        return value
+
     async def execute(
         self,
         query: str,
@@ -260,9 +273,12 @@ class GreyMatterClient:
                 # the last attempt — or when the caller forbade retries (a
                 # non-idempotent mutation) — give up with status 0 ("no HTTP
                 # response"); otherwise schedule a jittered retry.
+                # The text can quote a malformed reply, and so our key if the server repeats it.
+                reason = self._hide_key(str(e))
                 if not retryable or attempt == _MAX_RETRIES - 1:
-                    raise GreyMatterAPIError(0, f"Network error: {e}") from e
-                logger.warning("Network error on attempt %d: %s", attempt + 1, e)
+                    # from None: a chained traceback would log the original text
+                    raise GreyMatterAPIError(0, f"Network error: {reason}") from None
+                logger.warning("Network error on attempt %d: %s", attempt + 1, reason)
                 next_backoff = random.uniform(0, 2**attempt)
                 continue
 
@@ -290,23 +306,28 @@ class GreyMatterClient:
             # message from a JSON error body, but fall back to raw text.
             if response.status_code >= 400:
                 try:
-                    body: Any = response.json()
+                    # The message below can be the whole body, which may echo the request.
+                    body: Any = redact(self._hide_key(response.json()))
                 except ValueError:
-                    body = response.text
+                    body = self._hide_key(response.text)
                 message = (
                     body.get("message") or body.get("error") or str(body)
                     if isinstance(body, dict)
                     else str(body)
                 )
+                if not isinstance(body, dict | list) and len(message) > _MAX_ERROR_TEXT:
+                    message = message[:_MAX_ERROR_TEXT] + "... (cut)"
                 raise GreyMatterAPIError(response.status_code, message, body)
 
             # HTTP succeeded — but a GraphQL response is only as good as its
             # body, so decode it. A 200 with a non-JSON body is itself an error.
             try:
-                parsed = response.json()
+                parsed = self._hide_key(response.json())
             except ValueError as e:
                 raise GreyMatterAPIError(
-                    response.status_code, f"Non-JSON response: {e}", response.text
+                    response.status_code,
+                    f"Non-JSON response: {e}",
+                    self._hide_key(response.text),
                 ) from e
 
             # The GraphQL nuance in action: even on HTTP 200 the body may carry

@@ -1,3 +1,6 @@
+import traceback
+
+import httpx
 import pytest
 
 from greymatter_mcp.client import GreyMatterClient
@@ -7,7 +10,7 @@ from greymatter_mcp.errors import GreyMatterAPIError, GreyMatterGraphQLError
 
 def _cfg(**over):
     base = dict(
-        api_key="k",
+        api_key="test-api-key-1",
         base_url="https://gm.example/graphql",
         customer_slug=None,
         read_only=False,
@@ -26,7 +29,7 @@ async def test_execute_returns_data(httpx_mock):
     out = await client.execute("query { incidents { totalCount } }")
     assert out == {"incidents": {"totalCount": 0}}
     req = httpx_mock.get_request()
-    assert req.headers["x-api-key"] == "k"
+    assert req.headers["x-api-key"] == "test-api-key-1"
     await client.close()
 
 
@@ -185,3 +188,51 @@ async def test_non_json_error_body_is_handled(httpx_mock):
     with pytest.raises(GreyMatterAPIError):
         await client.execute("query { x }")
     await client.close()
+
+
+@pytest.mark.parametrize("status", [200, 400])
+@pytest.mark.parametrize("as_json", [True, False])
+async def test_our_own_key_is_blanked_when_the_server_repeats_it(httpx_mock, status, as_json):
+    """The server or a proxy may quote the request's headers back at us."""
+    async with GreyMatterClient(_cfg(api_key="example-key-123")) as client:
+        key = client._config.api_key
+        echo = f"bad header Bearer {key}"
+        reply = {"json": {"message": echo, "data": {"note": echo}}} if as_json else {"text": echo}
+        httpx_mock.add_response(status_code=status, **reply)
+        try:
+            shown = str(await client.execute("query { x }"))
+        except GreyMatterAPIError as e:
+            shown = f"{e} {e.body}"
+    assert key not in shown
+    assert status == 200 and not as_json or "[redacted]" in shown
+
+
+async def test_our_own_key_is_blanked_in_a_network_error(httpx_mock):
+    async with GreyMatterClient(_cfg(api_key="example-key-123")) as client:
+        key = client._config.api_key
+        httpx_mock.add_exception(httpx.RemoteProtocolError(f"illegal status line: {key}"))
+        with pytest.raises(GreyMatterAPIError) as caught:
+            await client.execute("mutation { x }", retryable=False)
+    assert key not in "".join(traceback.format_exception(caught.value))
+
+
+@pytest.mark.parametrize("status", [200, 400])
+@pytest.mark.parametrize("encoding", ["utf-8", "utf-16"])
+@pytest.mark.parametrize("as_json", [True, False])
+async def test_our_own_key_is_blanked_however_it_is_encoded(httpx_mock, status, encoding, as_json):
+    key = "example/key-123"
+    escaped = "".join(f"\\u{ord(c):04x}" for c in key)
+    slashes = key.replace("/", "\\/")
+    text = f'{{"message": "{escaped}", "data": {{"{key}": ["{slashes}"]}}}}' if as_json else key
+    async with GreyMatterClient(_cfg(api_key=key)) as client:
+        httpx_mock.add_response(
+            status_code=status,
+            content=text.encode(encoding),
+            headers={"content-type": f"text/plain; charset={encoding}"},
+        )
+        try:
+            shown = str(await client.execute("query { x }"))
+        except GreyMatterAPIError as e:
+            shown = f"{e} {e.body}"
+    assert key not in shown
+    assert "[redacted]" in shown

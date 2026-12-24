@@ -50,7 +50,7 @@ _DOC: dict[str, str] = {
 def register(mcp: FastMCP, *, read_only: bool) -> None:
     # --- Queries (always registered) ---
     # accessGroup (query) — GraphQL operation, tool name "access_group"
-    @mcp.tool(name="access_group", description="Access Groups \u00b7 query accessGroup. Variables: after, filter, first, order, after1, filter1, first1, after2, filter2, first2, order2, id. Example variables: {\"after\":\"T18w\",\"filter\":{\"accessGroups\":[\"<ID HERE>\"],\"customers\":[\"<ID HERE>\"],\"ids\":[\"<ID HERE>\"],\"name\":\"\",\"roles\":[\"<ID HERE>\"],\"users\":[\"<ID HERE>\"]},\"first\":10,\"order\":{\"direction\":\"ASC\",\"orderBy\":\"NAME\"},\"after1\":\"T18w\",\"filter1\":{\"accessGroups\":[\"<ID HERE>\"],\"customers\":[\"<ID HERE>\"],\"id...")
+    @mcp.tool(name="access_group", description="Access Groups \u00b7 query accessGroup. Variables: after, filter, first, order, after1, filter1, first1, after2, filter2, first2, order2, id. Example variables: {\"after\":\"T18w\",\"filter\":{\"accessGroups\":[\"<ID HERE>\"],\"customers\":[\"<ID HERE>\"],\"ids\":[\"<ID HERE>\"],\"name\":\"\",\"roles\":[\"<ID HERE>\"],\"users\":[\"<ID HERE>\"]},\"first\":10,\"order\":{\"direction\":\"ASC\",\"orderBy\":\"NAME\"},\"after1\":\"T18w\",\"filter1\":{\"accessGroups\":[\"<ID HERE>\"],\"customers\":[\"<ID HERE>\"],\"id...", annotations={"readOnlyHint": True})
     async def access_group(
         id: Annotated[str, Field(description="GraphQL: ID!")],
         after: Annotated[str | None, Field(default=None, description="GraphQL: String")] = None,
@@ -69,7 +69,7 @@ def register(mcp: FastMCP, *, read_only: bool) -> None:
         return await execute_operation(_DOC["accessGroup"], {"id": id, "after": after, "filter": filter, "first": first, "order": order, "after1": after1, "filter1": filter1, "first1": first1, "after2": after2, "filter2": filter2, "first2": first2, "order2": order2}, customer_slug=customer_slug)
 
     # accessGroups (query) — GraphQL operation, tool name "access_groups"
-    @mcp.tool(name="access_groups", description="Access Groups \u00b7 query accessGroups. Variables: after, filter, first, notFilter, order. Example variables: {\"after\":\"T18w\",\"filter\":{\"customers\":[\"<ID HERE>\"],\"ids\":[\"<ID HERE>\"],\"name\":\"\",\"pods\":[\"<ID HERE>\"],\"roles\":[\"<ID HERE>\"],\"users\":[\"<ID HERE>\"]},\"first\":10,\"notFilter\":{\"customers\":[\"<ID HERE>\"],\"ids\":[\"<ID HERE>\"],\"name\":\"\",\"pods\":[\"<ID HERE>\"],\"roles\":[\"<ID HERE>\"],\"users\":[\"<ID HERE>\"]},\"or...")
+    @mcp.tool(name="access_groups", description="Access Groups \u00b7 query accessGroups. Variables: after, filter, first, notFilter, order. Example variables: {\"after\":\"T18w\",\"filter\":{\"customers\":[\"<ID HERE>\"],\"ids\":[\"<ID HERE>\"],\"name\":\"\",\"pods\":[\"<ID HERE>\"],\"roles\":[\"<ID HERE>\"],\"users\":[\"<ID HERE>\"]},\"first\":10,\"notFilter\":{\"customers\":[\"<ID HERE>\"],\"ids\":[\"<ID HERE>\"],\"name\":\"\",\"pods\":[\"<ID HERE>\"],\"roles\":[\"<ID HERE>\"],\"users\":[\"<ID HERE>\"]},\"or...", annotations={"readOnlyHint": True})
     async def access_groups(
         after: Annotated[str | None, Field(default=None, description="GraphQL: String")] = None,
         filter: Annotated[Any | None, Field(default=None, description="GraphQL: AccessGroupFilter")] = None,
@@ -81,14 +81,14 @@ def register(mcp: FastMCP, *, read_only: bool) -> None:
         return await execute_operation(_DOC["accessGroups"], {"after": after, "filter": filter, "first": first, "notFilter": notFilter, "order": order}, customer_slug=customer_slug)
 
     # permissions (query) — GraphQL operation, tool name "permissions"
-    @mcp.tool(name="permissions", description="Access Groups \u00b7 query permissions. Example variables: {}")
+    @mcp.tool(name="permissions", description="Access Groups \u00b7 query permissions. Example variables: {}", annotations={"readOnlyHint": True})
     async def permissions(
         customer_slug: Annotated[str | None, Field(default=None, description="Override the x-reliaquest-customer (OpCo) header.")] = None,
     ) -> Any:
         return await execute_operation(_DOC["permissions"], {}, customer_slug=customer_slug)
 
     # pod (query) — GraphQL operation, tool name "pod"
-    @mcp.tool(name="pod", description="Access Groups \u00b7 query pod. Variables: after, filter, first, order, after1, filter1, first1, notFilter, order1, after2, filter2, first2, order2, id. Example variables: {\"after\":\"T18w\",\"filter\":{\"customers\":[\"<ID HERE>\"],\"ids\":[\"<ID HERE>\"],\"name\":\"\",\"pods\":[\"<ID HERE>\"],\"roles\":[\"<ID HERE>\"],\"users\":[\"<ID HERE>\"]},\"first\":10,\"order\":{\"direction\":\"ASC\",\"orderBy\":\"NAME\"},\"after1\":\"T18w\",\"filter1\":{\"accessGroups\":[\"<ID HERE>\"],\"ids\":[\"<ID HERE>\"],\"name\":\"\",\"pods\":...")
+    @mcp.tool(name="pod", description="Access Groups \u00b7 query pod. Variables: after, filter, first, order, after1, filter1, first1, notFilter, order1, after2, filter2, first2, order2, id. Example variables: {\"after\":\"T18w\",\"filter\":{\"customers\":[\"<ID HERE>\"],\"ids\":[\"<ID HERE>\"],\"name\":\"\",\"pods\":[\"<ID HERE>\"],\"roles\":[\"<ID HERE>\"],\"users\":[\"<ID HERE>\"]},\"first\":10,\"order\":{\"direction\":\"ASC\",\"orderBy\":\"NAME\"},\"after1\":\"T18w\",\"filter1\":{\"accessGroups\":[\"<ID HERE>\"],\"ids\":[\"<ID HERE>\"],\"name\":\"\",\"pods\":...", annotations={"readOnlyHint": True})
     async def pod(
         id: Annotated[str, Field(description="GraphQL: ID!")],
         after: Annotated[str | None, Field(default=None, description="GraphQL: String")] = None,
@@ -109,7 +109,7 @@ def register(mcp: FastMCP, *, read_only: bool) -> None:
         return await execute_operation(_DOC["pod"], {"id": id, "after": after, "filter": filter, "first": first, "order": order, "after1": after1, "filter1": filter1, "first1": first1, "notFilter": notFilter, "order1": order1, "after2": after2, "filter2": filter2, "first2": first2, "order2": order2}, customer_slug=customer_slug)
 
     # pods (query) — GraphQL operation, tool name "pods"
-    @mcp.tool(name="pods", description="Access Groups \u00b7 query pods. Variables: after, filter, first, notFilter, order. Example variables: {\"after\":\"T18w\",\"filter\":{\"accessGroups\":[\"<ID HERE>\"],\"customers\":[\"<ID HERE>\"],\"ids\":[\"<ID HERE>\"],\"name\":\"\",\"roles\":[\"<ID HERE>\"],\"users\":[\"<ID HERE>\"]},\"first\":10,\"notFilter\":{\"accessGroups\":[\"<ID HERE>\"],\"customers\":[\"<ID HERE>\"],\"ids\":[\"<ID HERE>\"],\"name\":\"\",\"roles\":[\"<ID HERE>\"],\"users\":[\"...")
+    @mcp.tool(name="pods", description="Access Groups \u00b7 query pods. Variables: after, filter, first, notFilter, order. Example variables: {\"after\":\"T18w\",\"filter\":{\"accessGroups\":[\"<ID HERE>\"],\"customers\":[\"<ID HERE>\"],\"ids\":[\"<ID HERE>\"],\"name\":\"\",\"roles\":[\"<ID HERE>\"],\"users\":[\"<ID HERE>\"]},\"first\":10,\"notFilter\":{\"accessGroups\":[\"<ID HERE>\"],\"customers\":[\"<ID HERE>\"],\"ids\":[\"<ID HERE>\"],\"name\":\"\",\"roles\":[\"<ID HERE>\"],\"users\":[\"...", annotations={"readOnlyHint": True})
     async def pods(
         after: Annotated[str | None, Field(default=None, description="GraphQL: String")] = None,
         filter: Annotated[Any | None, Field(default=None, description="GraphQL: PodFilter")] = None,
@@ -121,7 +121,7 @@ def register(mcp: FastMCP, *, read_only: bool) -> None:
         return await execute_operation(_DOC["pods"], {"after": after, "filter": filter, "first": first, "notFilter": notFilter, "order": order}, customer_slug=customer_slug)
 
     # role (query) — GraphQL operation, tool name "role"
-    @mcp.tool(name="role", description="Access Groups \u00b7 query role. Variables: after, filter, first, order, after1, filter1, first1, order1, id. Example variables: {\"after\":\"T18w\",\"filter\":{\"customers\":[\"<ID HERE>\"],\"ids\":[\"<ID HERE>\"],\"name\":\"\",\"pods\":[\"<ID HERE>\"],\"roles\":[\"<ID HERE>\"],\"users\":[\"<ID HERE>\"]},\"first\":10,\"order\":{\"direction\":\"ASC\",\"orderBy\":\"NAME\"},\"after1\":\"T18w\",\"filter1\":{\"accessGroups\":[\"<ID HERE>\"],\"customers\":[\"<ID HERE>\"],\"ids\":[\"<ID...")
+    @mcp.tool(name="role", description="Access Groups \u00b7 query role. Variables: after, filter, first, order, after1, filter1, first1, order1, id. Example variables: {\"after\":\"T18w\",\"filter\":{\"customers\":[\"<ID HERE>\"],\"ids\":[\"<ID HERE>\"],\"name\":\"\",\"pods\":[\"<ID HERE>\"],\"roles\":[\"<ID HERE>\"],\"users\":[\"<ID HERE>\"]},\"first\":10,\"order\":{\"direction\":\"ASC\",\"orderBy\":\"NAME\"},\"after1\":\"T18w\",\"filter1\":{\"accessGroups\":[\"<ID HERE>\"],\"customers\":[\"<ID HERE>\"],\"ids\":[\"<ID...", annotations={"readOnlyHint": True})
     async def role(
         id: Annotated[str, Field(description="GraphQL: ID!")],
         after: Annotated[str | None, Field(default=None, description="GraphQL: String")] = None,
@@ -137,7 +137,7 @@ def register(mcp: FastMCP, *, read_only: bool) -> None:
         return await execute_operation(_DOC["role"], {"id": id, "after": after, "filter": filter, "first": first, "order": order, "after1": after1, "filter1": filter1, "first1": first1, "order1": order1}, customer_slug=customer_slug)
 
     # roles (query) — GraphQL operation, tool name "roles"
-    @mcp.tool(name="roles", description="Access Groups \u00b7 query roles. Variables: after, filter, first, notFilter, order. Example variables: {\"after\":\"T18w\",\"filter\":{\"accessGroups\":[\"<ID HERE>\"],\"customers\":[\"<ID HERE>\"],\"ids\":[\"<ID HERE>\"],\"name\":\"\",\"pods\":[\"<ID HERE>\"],\"users\":[\"<ID HERE>\"]},\"first\":10,\"notFilter\":{\"accessGroups\":[\"<ID HERE>\"],\"customers\":[\"<ID HERE>\"],\"ids\":[\"<ID HERE>\"],\"name\":\"\",\"pods\":[\"<ID HERE>\"],\"users\":[\"<I...")
+    @mcp.tool(name="roles", description="Access Groups \u00b7 query roles. Variables: after, filter, first, notFilter, order. Example variables: {\"after\":\"T18w\",\"filter\":{\"accessGroups\":[\"<ID HERE>\"],\"customers\":[\"<ID HERE>\"],\"ids\":[\"<ID HERE>\"],\"name\":\"\",\"pods\":[\"<ID HERE>\"],\"users\":[\"<ID HERE>\"]},\"first\":10,\"notFilter\":{\"accessGroups\":[\"<ID HERE>\"],\"customers\":[\"<ID HERE>\"],\"ids\":[\"<ID HERE>\"],\"name\":\"\",\"pods\":[\"<ID HERE>\"],\"users\":[\"<I...", annotations={"readOnlyHint": True})
     async def roles(
         after: Annotated[str | None, Field(default=None, description="GraphQL: String")] = None,
         filter: Annotated[Any | None, Field(default=None, description="GraphQL: RoleFilter")] = None,
@@ -151,7 +151,7 @@ def register(mcp: FastMCP, *, read_only: bool) -> None:
     if not read_only:
         # --- Mutations (registered only when read_only is False) ---
         # createAccessGroup (mutation) — GraphQL operation, tool name "create_access_group"
-        @mcp.tool(name="create_access_group", description="Access Groups \u00b7 mutation createAccessGroup. Variables: after, filter, first, order, after1, filter1, first1, after2, filter2, first2, order2, input. Example variables: {\"after\":\"T18w\",\"filter\":{\"accessGroups\":[\"<ID HERE>\"],\"customers\":[\"<ID HERE>\"],\"ids\":[\"<ID HERE>\"],\"name\":\"\",\"roles\":[\"<ID HERE>\"],\"users\":[\"<ID HERE>\"]},\"first\":10,\"order\":{\"direction\":\"ASC\",\"orderBy\":\"NAME\"},\"after1\":\"T18w\",\"filter1\":{\"accessGroups\":[\"<ID HERE>\"],\"customers\":[\"<ID HERE>\"],\"id...")
+        @mcp.tool(name="create_access_group", description="Access Groups \u00b7 mutation createAccessGroup. Variables: after, filter, first, order, after1, filter1, first1, after2, filter2, first2, order2, input. Example variables: {\"after\":\"T18w\",\"filter\":{\"accessGroups\":[\"<ID HERE>\"],\"customers\":[\"<ID HERE>\"],\"ids\":[\"<ID HERE>\"],\"name\":\"\",\"roles\":[\"<ID HERE>\"],\"users\":[\"<ID HERE>\"]},\"first\":10,\"order\":{\"direction\":\"ASC\",\"orderBy\":\"NAME\"},\"after1\":\"T18w\",\"filter1\":{\"accessGroups\":[\"<ID HERE>\"],\"customers\":[\"<ID HERE>\"],\"id...", annotations={"readOnlyHint": False, "destructiveHint": True})
         async def create_access_group(
             input: Annotated[Any, Field(description="GraphQL: CreateAccessGroupInput!")],
             after: Annotated[str | None, Field(default=None, description="GraphQL: String")] = None,
@@ -170,7 +170,7 @@ def register(mcp: FastMCP, *, read_only: bool) -> None:
             return await execute_operation(_DOC["createAccessGroup"], {"input": input, "after": after, "filter": filter, "first": first, "order": order, "after1": after1, "filter1": filter1, "first1": first1, "after2": after2, "filter2": filter2, "first2": first2, "order2": order2}, customer_slug=customer_slug)
 
         # createPod (mutation) — GraphQL operation, tool name "create_pod"
-        @mcp.tool(name="create_pod", description="Access Groups \u00b7 mutation createPod. Variables: after, filter, first, order, after1, filter1, first1, notFilter, order1, after2, filter2, first2, order2, input. Example variables: {\"after\":\"T18w\",\"filter\":{\"customers\":[\"<ID HERE>\"],\"ids\":[\"<ID HERE>\"],\"name\":\"\",\"pods\":[\"<ID HERE>\"],\"roles\":[\"<ID HERE>\"],\"users\":[\"<ID HERE>\"]},\"first\":10,\"order\":{\"direction\":\"ASC\",\"orderBy\":\"NAME\"},\"after1\":\"T18w\",\"filter1\":{\"accessGroups\":[\"<ID HERE>\"],\"ids\":[\"<ID HERE>\"],\"name\":\"\",\"pods\":...")
+        @mcp.tool(name="create_pod", description="Access Groups \u00b7 mutation createPod. Variables: after, filter, first, order, after1, filter1, first1, notFilter, order1, after2, filter2, first2, order2, input. Example variables: {\"after\":\"T18w\",\"filter\":{\"customers\":[\"<ID HERE>\"],\"ids\":[\"<ID HERE>\"],\"name\":\"\",\"pods\":[\"<ID HERE>\"],\"roles\":[\"<ID HERE>\"],\"users\":[\"<ID HERE>\"]},\"first\":10,\"order\":{\"direction\":\"ASC\",\"orderBy\":\"NAME\"},\"after1\":\"T18w\",\"filter1\":{\"accessGroups\":[\"<ID HERE>\"],\"ids\":[\"<ID HERE>\"],\"name\":\"\",\"pods\":...", annotations={"readOnlyHint": False, "destructiveHint": True})
         async def create_pod(
             input: Annotated[Any, Field(description="GraphQL: CreatePodInput!")],
             after: Annotated[str | None, Field(default=None, description="GraphQL: String")] = None,
@@ -191,7 +191,7 @@ def register(mcp: FastMCP, *, read_only: bool) -> None:
             return await execute_operation(_DOC["createPod"], {"input": input, "after": after, "filter": filter, "first": first, "order": order, "after1": after1, "filter1": filter1, "first1": first1, "notFilter": notFilter, "order1": order1, "after2": after2, "filter2": filter2, "first2": first2, "order2": order2}, customer_slug=customer_slug)
 
         # createRole (mutation) — GraphQL operation, tool name "create_role"
-        @mcp.tool(name="create_role", description="Access Groups \u00b7 mutation createRole. Variables: after, filter, first, order, after1, filter1, first1, order1, input. Example variables: {\"after\":\"T18w\",\"filter\":{\"customers\":[\"<ID HERE>\"],\"ids\":[\"<ID HERE>\"],\"name\":\"\",\"pods\":[\"<ID HERE>\"],\"roles\":[\"<ID HERE>\"],\"users\":[\"<ID HERE>\"]},\"first\":10,\"order\":{\"direction\":\"ASC\",\"orderBy\":\"NAME\"},\"after1\":\"T18w\",\"filter1\":{\"accessGroups\":[\"<ID HERE>\"],\"customers\":[\"<ID HERE>\"],\"ids\":[\"<ID...")
+        @mcp.tool(name="create_role", description="Access Groups \u00b7 mutation createRole. Variables: after, filter, first, order, after1, filter1, first1, order1, input. Example variables: {\"after\":\"T18w\",\"filter\":{\"customers\":[\"<ID HERE>\"],\"ids\":[\"<ID HERE>\"],\"name\":\"\",\"pods\":[\"<ID HERE>\"],\"roles\":[\"<ID HERE>\"],\"users\":[\"<ID HERE>\"]},\"first\":10,\"order\":{\"direction\":\"ASC\",\"orderBy\":\"NAME\"},\"after1\":\"T18w\",\"filter1\":{\"accessGroups\":[\"<ID HERE>\"],\"customers\":[\"<ID HERE>\"],\"ids\":[\"<ID...", annotations={"readOnlyHint": False, "destructiveHint": True})
         async def create_role(
             input: Annotated[Any, Field(description="GraphQL: CreateRoleInput!")],
             after: Annotated[str | None, Field(default=None, description="GraphQL: String")] = None,
@@ -207,7 +207,7 @@ def register(mcp: FastMCP, *, read_only: bool) -> None:
             return await execute_operation(_DOC["createRole"], {"input": input, "after": after, "filter": filter, "first": first, "order": order, "after1": after1, "filter1": filter1, "first1": first1, "order1": order1}, customer_slug=customer_slug)
 
         # deleteAccessGroup (mutation) — GraphQL operation, tool name "delete_access_group"
-        @mcp.tool(name="delete_access_group", description="Access Groups \u00b7 mutation deleteAccessGroup. Variables: id. Example variables: {\"id\":\"<ID HERE>\"}")
+        @mcp.tool(name="delete_access_group", description="Access Groups \u00b7 mutation deleteAccessGroup. Variables: id. Example variables: {\"id\":\"<ID HERE>\"}", annotations={"readOnlyHint": False, "destructiveHint": True})
         async def delete_access_group(
             id: Annotated[str, Field(description="GraphQL: ID!")],
             customer_slug: Annotated[str | None, Field(default=None, description="Override the x-reliaquest-customer (OpCo) header.")] = None,
@@ -215,7 +215,7 @@ def register(mcp: FastMCP, *, read_only: bool) -> None:
             return await execute_operation(_DOC["deleteAccessGroup"], {"id": id}, customer_slug=customer_slug)
 
         # deletePod (mutation) — GraphQL operation, tool name "delete_pod"
-        @mcp.tool(name="delete_pod", description="Access Groups \u00b7 mutation deletePod. Variables: id. Example variables: {\"id\":\"<ID HERE>\"}")
+        @mcp.tool(name="delete_pod", description="Access Groups \u00b7 mutation deletePod. Variables: id. Example variables: {\"id\":\"<ID HERE>\"}", annotations={"readOnlyHint": False, "destructiveHint": True})
         async def delete_pod(
             id: Annotated[str, Field(description="GraphQL: ID!")],
             customer_slug: Annotated[str | None, Field(default=None, description="Override the x-reliaquest-customer (OpCo) header.")] = None,
@@ -223,7 +223,7 @@ def register(mcp: FastMCP, *, read_only: bool) -> None:
             return await execute_operation(_DOC["deletePod"], {"id": id}, customer_slug=customer_slug)
 
         # deleteRole (mutation) — GraphQL operation, tool name "delete_role"
-        @mcp.tool(name="delete_role", description="Access Groups \u00b7 mutation deleteRole. Variables: id. Example variables: {\"id\":\"<ID HERE>\"}")
+        @mcp.tool(name="delete_role", description="Access Groups \u00b7 mutation deleteRole. Variables: id. Example variables: {\"id\":\"<ID HERE>\"}", annotations={"readOnlyHint": False, "destructiveHint": True})
         async def delete_role(
             id: Annotated[str, Field(description="GraphQL: ID!")],
             customer_slug: Annotated[str | None, Field(default=None, description="Override the x-reliaquest-customer (OpCo) header.")] = None,
@@ -231,7 +231,7 @@ def register(mcp: FastMCP, *, read_only: bool) -> None:
             return await execute_operation(_DOC["deleteRole"], {"id": id}, customer_slug=customer_slug)
 
         # updateAccessGroup (mutation) — GraphQL operation, tool name "update_access_group"
-        @mcp.tool(name="update_access_group", description="Access Groups \u00b7 mutation updateAccessGroup. Variables: after, filter, first, order, after1, filter1, first1, after2, filter2, first2, order2, input. Example variables: {\"after\":\"T18w\",\"filter\":{\"accessGroups\":[\"<ID HERE>\"],\"customers\":[\"<ID HERE>\"],\"ids\":[\"<ID HERE>\"],\"name\":\"\",\"roles\":[\"<ID HERE>\"],\"users\":[\"<ID HERE>\"]},\"first\":10,\"order\":{\"direction\":\"ASC\",\"orderBy\":\"NAME\"},\"after1\":\"T18w\",\"filter1\":{\"accessGroups\":[\"<ID HERE>\"],\"customers\":[\"<ID HERE>\"],\"id...")
+        @mcp.tool(name="update_access_group", description="Access Groups \u00b7 mutation updateAccessGroup. Variables: after, filter, first, order, after1, filter1, first1, after2, filter2, first2, order2, input. Example variables: {\"after\":\"T18w\",\"filter\":{\"accessGroups\":[\"<ID HERE>\"],\"customers\":[\"<ID HERE>\"],\"ids\":[\"<ID HERE>\"],\"name\":\"\",\"roles\":[\"<ID HERE>\"],\"users\":[\"<ID HERE>\"]},\"first\":10,\"order\":{\"direction\":\"ASC\",\"orderBy\":\"NAME\"},\"after1\":\"T18w\",\"filter1\":{\"accessGroups\":[\"<ID HERE>\"],\"customers\":[\"<ID HERE>\"],\"id...", annotations={"readOnlyHint": False, "destructiveHint": True})
         async def update_access_group(
             input: Annotated[Any, Field(description="GraphQL: UpdateAccessGroupInput!")],
             after: Annotated[str | None, Field(default=None, description="GraphQL: String")] = None,
@@ -250,7 +250,7 @@ def register(mcp: FastMCP, *, read_only: bool) -> None:
             return await execute_operation(_DOC["updateAccessGroup"], {"input": input, "after": after, "filter": filter, "first": first, "order": order, "after1": after1, "filter1": filter1, "first1": first1, "after2": after2, "filter2": filter2, "first2": first2, "order2": order2}, customer_slug=customer_slug)
 
         # updatePod (mutation) — GraphQL operation, tool name "update_pod"
-        @mcp.tool(name="update_pod", description="Access Groups \u00b7 mutation updatePod. Variables: after, filter, first, order, after1, filter1, first1, notFilter, order1, after2, filter2, first2, order2, input. Example variables: {\"after\":\"T18w\",\"filter\":{\"customers\":[\"<ID HERE>\"],\"ids\":[\"<ID HERE>\"],\"name\":\"\",\"pods\":[\"<ID HERE>\"],\"roles\":[\"<ID HERE>\"],\"users\":[\"<ID HERE>\"]},\"first\":10,\"order\":{\"direction\":\"ASC\",\"orderBy\":\"NAME\"},\"after1\":\"T18w\",\"filter1\":{\"accessGroups\":[\"<ID HERE>\"],\"ids\":[\"<ID HERE>\"],\"name\":\"\",\"pods\":...")
+        @mcp.tool(name="update_pod", description="Access Groups \u00b7 mutation updatePod. Variables: after, filter, first, order, after1, filter1, first1, notFilter, order1, after2, filter2, first2, order2, input. Example variables: {\"after\":\"T18w\",\"filter\":{\"customers\":[\"<ID HERE>\"],\"ids\":[\"<ID HERE>\"],\"name\":\"\",\"pods\":[\"<ID HERE>\"],\"roles\":[\"<ID HERE>\"],\"users\":[\"<ID HERE>\"]},\"first\":10,\"order\":{\"direction\":\"ASC\",\"orderBy\":\"NAME\"},\"after1\":\"T18w\",\"filter1\":{\"accessGroups\":[\"<ID HERE>\"],\"ids\":[\"<ID HERE>\"],\"name\":\"\",\"pods\":...", annotations={"readOnlyHint": False, "destructiveHint": True})
         async def update_pod(
             input: Annotated[Any, Field(description="GraphQL: UpdatePodInput!")],
             after: Annotated[str | None, Field(default=None, description="GraphQL: String")] = None,
@@ -271,7 +271,7 @@ def register(mcp: FastMCP, *, read_only: bool) -> None:
             return await execute_operation(_DOC["updatePod"], {"input": input, "after": after, "filter": filter, "first": first, "order": order, "after1": after1, "filter1": filter1, "first1": first1, "notFilter": notFilter, "order1": order1, "after2": after2, "filter2": filter2, "first2": first2, "order2": order2}, customer_slug=customer_slug)
 
         # updateRole (mutation) — GraphQL operation, tool name "update_role"
-        @mcp.tool(name="update_role", description="Access Groups \u00b7 mutation updateRole. Variables: after, filter, first, order, after1, filter1, first1, order1, input. Example variables: {\"after\":\"T18w\",\"filter\":{\"customers\":[\"<ID HERE>\"],\"ids\":[\"<ID HERE>\"],\"name\":\"\",\"pods\":[\"<ID HERE>\"],\"roles\":[\"<ID HERE>\"],\"users\":[\"<ID HERE>\"]},\"first\":10,\"order\":{\"direction\":\"ASC\",\"orderBy\":\"NAME\"},\"after1\":\"T18w\",\"filter1\":{\"accessGroups\":[\"<ID HERE>\"],\"customers\":[\"<ID HERE>\"],\"ids\":[\"<ID...")
+        @mcp.tool(name="update_role", description="Access Groups \u00b7 mutation updateRole. Variables: after, filter, first, order, after1, filter1, first1, order1, input. Example variables: {\"after\":\"T18w\",\"filter\":{\"customers\":[\"<ID HERE>\"],\"ids\":[\"<ID HERE>\"],\"name\":\"\",\"pods\":[\"<ID HERE>\"],\"roles\":[\"<ID HERE>\"],\"users\":[\"<ID HERE>\"]},\"first\":10,\"order\":{\"direction\":\"ASC\",\"orderBy\":\"NAME\"},\"after1\":\"T18w\",\"filter1\":{\"accessGroups\":[\"<ID HERE>\"],\"customers\":[\"<ID HERE>\"],\"ids\":[\"<ID...", annotations={"readOnlyHint": False, "destructiveHint": True})
         async def update_role(
             input: Annotated[Any, Field(description="GraphQL: UpdateRoleInput!")],
             after: Annotated[str | None, Field(default=None, description="GraphQL: String")] = None,

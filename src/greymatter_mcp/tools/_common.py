@@ -20,139 +20,63 @@ from typing import Any
 
 from ..client import get_client
 
+# One pass over GraphQL's lexical tokens. Strings and comments have to be recognised together:
+# a "#" inside a string is not a comment, and a quote inside a comment is not a string. A comment
+# ends at LF *or* a lone CR (GraphQL spec, LineTerminator). graphql-java before v14 also ended one at
+# U+2028 and U+2029, so a comment holding either is left unmatched and the document is refused.
+# Strings are as strict: an old lexer drops what it cannot read and carries on, so the text of a
+# string it rejects can run as code. That is also why the newer \u{...} escape is refused, and every
+# block string: servers disagree about where one ends.
+_GRAPHQL_TOKEN = re.compile(
+    r"""
+      (?P<skip> [ \t\r\n,\ufeff]+
+              | \#[^\r\n\u2028\u2029]*
+              # string: one line, not a block string, and only the escapes every server knows
+              | "(?!"")(?:\\(?:["\\/bfnrt]|u[0-9A-Fa-f]{4})
+                       |[^"\\\x00-\x08\x0a-\x1f\u2028\u2029])*"
+              | [0-9.+\-!$&:=@|]+ )
+    | (?P<open> [({\[] )
+    | (?P<close> [)}\]] )
+    | (?P<name> [A-Za-z_][A-Za-z0-9_]* )
+    """,
+    re.VERBOSE,
+)
+
 
 def is_mutation_document(query: str) -> bool:
-    """Return True if the GraphQL document's operation is a mutation.
+    """Return True unless every definition in the GraphQL document is known not to be a mutation.
+
+    Used for two decisions that must both fail closed: read-only mode refuses the document, and
+    ``execute_operation`` never retries it (a mutation is not idempotent). So a document that does
+    not tokenise, has unbalanced brackets, or holds a block string or an unknown kind of definition
+    counts as a mutation too. Every definition is checked, because fragments may precede the operation.
+
+    The OpenCTI-MCP-Server repo carries a copy of this scanner (``opencti_mcp/client.py``): fix both.
 
     Args:
         query: A raw GraphQL document string.
-
-    Returns:
-        True if the leading (or, as a fallback, any) operation is a mutation.
-
-    This is a lightweight, hand-rolled scanner rather than a full GraphQL parser.
-    It is deliberately robust against the things that trip up naive checks — a
-    leading UTF-8 BOM, ``#`` line comments, and ``fragment`` definitions that a
-    valid document may place before its operation. Crucially it scans *every*
-    operation in the document, not just the leading one: a document like
-    ``query a { x } mutation b { y }`` is a mutation, and stopping at the first
-    ``query`` keyword would let a mutation ride along behind a read and defeat
-    read-only mode on a lenient server. It also errs toward classifying a
-    document as a mutation: in read-only mode a false "mutation" only blocks a
-    read (annoying but safe), whereas a missed mutation would defeat the safety
-    switch entirely.
-
-    It is hosted here (rather than in ``graphql.py``) so that ``execute_operation``
-    can consult it to decide whether an operation is safe to retry — mutations are
-    not idempotent and must be sent exactly once.
-
-    String literals are handled explicitly: a ``{``, ``}``, or the word ``mutation``
-    *inside* a GraphQL string value (e.g. ``query { f(q: "} mutation") { id } }``)
-    must not affect brace depth or be read as a keyword, or a harmless read would be
-    misclassified as a mutation and wrongly rejected in read-only mode.
     """
-    # Drop a leading UTF-8 BOM (some editors/clients prepend one) and strip every
-    # "#..." line comment so commented-out keywords can't fool the scan.
-    text = query.lstrip("﻿")
-    text = re.sub(r"#[^\n]*", "", text)
-    text = text.strip()
-    n = len(text)
-
-    def skip_string(start: int) -> int:
-        """Return the index just past the string literal that begins at ``start``.
-
-        ``start`` must point at a ``"``. Handles both block strings (``\"\"\"...\"\"\"``)
-        and ordinary strings (with ``\\`` escapes). Used to step over string values so
-        their contents are never parsed as document structure.
-        """
-        if text[start : start + 3] == '"""':
-            end = text.find('"""', start + 3)
-            return end + 3 if end != -1 else n
-        j = start + 1
-        while j < n:
-            if text[j] == "\\":  # backslash escapes the next char (e.g. \")
-                j += 2
-                continue
-            if text[j] == '"':
-                return j + 1
-            j += 1
-        return n
-
-    def skip_braced_block(start: int) -> int:
-        """Return the index just past the {...} block at/after start, or -1.
-
-        Skips string literals while both locating the opening brace and matching
-        depth, so braces inside a string value can't end the block prematurely.
-        """
-        # Locate the opening brace, stepping over any string literal in the way
-        # (e.g. a variable default value like `= "{"`).
-        j = start
-        while j < n and text[j] != "{":
-            if text[j] == '"':
-                j = skip_string(j)
-                continue
-            j += 1
-        if j >= n:
-            return -1
-        depth = 0
-        while j < n:
-            c = text[j]
-            if c == '"':
-                j = skip_string(j)
-                continue
-            if c == "{":
-                depth += 1
-            elif c == "}":
-                depth -= 1
-                if depth == 0:
-                    return j + 1
-            j += 1
-        return -1
-
-    i = 0
-    parse_failed = False
-    while i < n:
-        # Whitespace and commas are insignificant separators in GraphQL.
-        while i < n and text[i] in " \t\r\n,":
-            i += 1
-        if i >= n:
-            break
-        if text[i] == '"':
-            # A string literal at the top level (e.g. a variable default value);
-            # step over it so its contents can't be mistaken for structure.
-            i = skip_string(i)
-            continue
-        if text[i] == "{":
-            # Anonymous query shorthand — a query; skip its body, keep scanning.
-            nxt = skip_braced_block(i)
-            if nxt == -1:
-                parse_failed = True
-                break
-            i = nxt
-            continue
-        m = re.match(r"[A-Za-z_][A-Za-z0-9_]*", text[i:])
-        if not m:
-            i += 1
-            continue
-        word = m.group(0)
-        if word == "mutation":
+    pos = depth = 0
+    at_definition = True  # the next top-level token starts a new definition
+    while pos < len(query):
+        token = _GRAPHQL_TOKEN.match(query, pos)
+        if token is None:
             return True
-        if word in ("query", "subscription", "fragment"):
-            # A non-mutation definition: skip its entire body and KEEP
-            # scanning — a mutation may legally follow in the same document.
-            nxt = skip_braced_block(i)
-            if nxt == -1:
-                parse_failed = True
-                break
-            i = nxt
-            continue
-        i += len(word)
-
-    if parse_failed:
-        # Couldn't scan structurally — be conservative: any "mutation" word
-        # anywhere means we treat the document as a mutation.
-        return bool(re.search(r"\bmutation\b", text))
-    return False
+        pos = token.end()
+        if token["open"]:
+            depth += 1
+            at_definition = False  # "{" here is the anonymous query shorthand
+        elif token["close"]:
+            depth -= 1
+            if depth < 0:
+                return True
+            # Only a selection set's "}" ends a definition; variables and directives sit in "(...)".
+            at_definition = depth == 0 and token["close"] == "}"
+        elif token["name"] and depth == 0 and at_definition:
+            if token["name"] not in ("query", "subscription", "fragment"):
+                return True
+            at_definition = False
+    return depth != 0
 
 
 def drop_none(variables: dict[str, Any]) -> dict[str, Any]:

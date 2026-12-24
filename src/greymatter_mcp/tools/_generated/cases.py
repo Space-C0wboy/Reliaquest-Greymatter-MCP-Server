@@ -45,7 +45,7 @@ _DOC: dict[str, str] = {
 def register(mcp: FastMCP, *, read_only: bool) -> None:
     # --- Queries (always registered) ---
     # case (query) — GraphQL operation, tool name "case"
-    @mcp.tool(name="case", description="Cases \u00b7 query case. Variables: after, filter, first, order, after1, filter1, first1, order1, after2, filter2, first2, order2, after3, filter3, first3, order3, after4, filter4, first4, order4, after5, filter5, first5, after6, first6, after7, first7, after10, filter6, first10, order6, after11, filter7, first11, order7, after12, filter8, first12, after13, filter9, first13, order9, after14, filter10, first14, order10, after15, filter11, first15, by. Example variables: {\"after\":\"T18w\",\"filter\":{\"created\":{\"earliest\":\"2026-05-01T00:00:00.000Z\",\"latest\":\"2026-05-01T00:00:00.000Z\"}},\"first\":10,\"order\":{\"direction\":\"ASC\",\"orderByList\":[\"CREATED_AT\"]},\"after1\":\"T18w\",\"filter1\":{\"assignees\":[\"<ID HERE>\"],\"created\":{\"earliest\":\"2026-05-01T00:00:00.000Z\",\"latest\":\"2026... NOTE: `discoverExposure` is omitted from this query as a workaround for a GreyMatter server-side error; request it via graphql_query if you need it.")
+    @mcp.tool(name="case", description="Cases \u00b7 query case. Variables: after, filter, first, order, after1, filter1, first1, order1, after2, filter2, first2, order2, after3, filter3, first3, order3, after4, filter4, first4, order4, after5, filter5, first5, after6, first6, after7, first7, after10, filter6, first10, order6, after11, filter7, first11, order7, after12, filter8, first12, after13, filter9, first13, order9, after14, filter10, first14, order10, after15, filter11, first15, by. Example variables: {\"after\":\"T18w\",\"filter\":{\"created\":{\"earliest\":\"2026-05-01T00:00:00.000Z\",\"latest\":\"2026-05-01T00:00:00.000Z\"}},\"first\":10,\"order\":{\"direction\":\"ASC\",\"orderByList\":[\"CREATED_AT\"]},\"after1\":\"T18w\",\"filter1\":{\"assignees\":[\"<ID HERE>\"],\"created\":{\"earliest\":\"2026-05-01T00:00:00.000Z\",\"latest\":\"2026... NOTE: `discoverExposure` is omitted from this query as a workaround for a GreyMatter server-side error; request it via graphql_query if you need it.", annotations={"readOnlyHint": True})
     async def case(
         by: Annotated[Any, Field(description="GraphQL: CaseBy!")],
         after: Annotated[str | None, Field(default=None, description="GraphQL: String")] = None,
@@ -102,7 +102,7 @@ def register(mcp: FastMCP, *, read_only: bool) -> None:
         return await execute_operation(_DOC["case"], {"by": by, "after": after, "filter": filter, "first": first, "order": order, "after1": after1, "filter1": filter1, "first1": first1, "order1": order1, "after2": after2, "filter2": filter2, "first2": first2, "order2": order2, "after3": after3, "filter3": filter3, "first3": first3, "order3": order3, "after4": after4, "filter4": filter4, "first4": first4, "order4": order4, "after5": after5, "filter5": filter5, "first5": first5, "after6": after6, "first6": first6, "after7": after7, "first7": first7, "after10": after10, "filter6": filter6, "first10": first10, "order6": order6, "after11": after11, "filter7": filter7, "first11": first11, "order7": order7, "after12": after12, "filter8": filter8, "first12": first12, "after13": after13, "filter9": filter9, "first13": first13, "order9": order9, "after14": after14, "filter10": filter10, "first14": first14, "order10": order10, "after15": after15, "filter11": filter11, "first15": first15}, customer_slug=customer_slug)
 
     # cases (query) — GraphQL operation, tool name "cases"
-    @mcp.tool(name="cases", description="List cases (with nested activity/children/comments connections). The OUTER list page size is `first3` (set it to bound results, e.g. first3=25); `first`/`first1`/`first2` page the nested connections. Variables: after, filter, first, order, after1, filter1, first1, order1, after2, filter2, first2, order2, after3, filter3, first3, order3. Example variables: {\"after\":\"T18w\",\"filter\":{\"created\":{\"earliest\":\"2026-05-01T00:00:00.000Z\",\"latest\":\"2026-05-01T00:00:00.000Z\"}},\"first\":10,\"order\":{\"direction\":\"ASC\",\"orderByList\":[\"CREATED_AT\"]},\"after1\":\"T18w\",\"filter1\":{\"assignees\":[\"<ID HERE>\"],\"created\":{\"earliest\":\"2026-05-01T00:00:00.000Z\",\"latest\":\"2026... NOTE: `discoverExposure` is omitted from this query as a workaround for a GreyMatter server-side error; request it via graphql_query if you need it.")
+    @mcp.tool(name="cases", description="List cases (with nested activity/children/comments connections). The OUTER list page size is `first3` (set it to bound results, e.g. first3=25); `first`/`first1`/`first2` page the nested connections. Variables: after, filter, first, order, after1, filter1, first1, order1, after2, filter2, first2, order2, after3, filter3, first3, order3. Example variables: {\"after\":\"T18w\",\"filter\":{\"created\":{\"earliest\":\"2026-05-01T00:00:00.000Z\",\"latest\":\"2026-05-01T00:00:00.000Z\"}},\"first\":10,\"order\":{\"direction\":\"ASC\",\"orderByList\":[\"CREATED_AT\"]},\"after1\":\"T18w\",\"filter1\":{\"assignees\":[\"<ID HERE>\"],\"created\":{\"earliest\":\"2026-05-01T00:00:00.000Z\",\"latest\":\"2026... NOTE: `discoverExposure` is omitted from this query as a workaround for a GreyMatter server-side error; request it via graphql_query if you need it.", annotations={"readOnlyHint": True})
     async def cases(
         after: Annotated[str | None, Field(default=None, description="GraphQL: String")] = None,
         filter: Annotated[Any | None, Field(default=None, description="GraphQL: CaseActivityLogFilter")] = None,
@@ -127,7 +127,7 @@ def register(mcp: FastMCP, *, read_only: bool) -> None:
     if not read_only:
         # --- Mutations (registered only when read_only is False) ---
         # addCaseComment (mutation) — GraphQL operation, tool name "add_case_comment"
-        @mcp.tool(name="add_case_comment", description="Cases \u00b7 mutation addCaseComment. Variables: input. Example variables: {\"input\":{\"caseId\":\"<ID HERE>\",\"comment\":\"\"}}")
+        @mcp.tool(name="add_case_comment", description="Cases \u00b7 mutation addCaseComment. Variables: input. Example variables: {\"input\":{\"caseId\":\"<ID HERE>\",\"comment\":\"\"}}", annotations={"readOnlyHint": False, "destructiveHint": True})
         async def add_case_comment(
             input: Annotated[Any, Field(description="GraphQL: CaseCommentInput!")],
             customer_slug: Annotated[str | None, Field(default=None, description="Override the x-reliaquest-customer (OpCo) header.")] = None,
@@ -135,7 +135,7 @@ def register(mcp: FastMCP, *, read_only: bool) -> None:
             return await execute_operation(_DOC["addCaseComment"], {"input": input}, customer_slug=customer_slug)
 
         # addChildrenToCase (mutation) — GraphQL operation, tool name "add_children_to_case"
-        @mcp.tool(name="add_children_to_case", description="Cases \u00b7 mutation addChildrenToCase. Variables: input. Example variables: {\"input\":{\"caseId\":\"<ID HERE>\",\"children\":{\"childId\":\"<ID HERE>\",\"childType\":\"DISCOVER_TASK\"}}}")
+        @mcp.tool(name="add_children_to_case", description="Cases \u00b7 mutation addChildrenToCase. Variables: input. Example variables: {\"input\":{\"caseId\":\"<ID HERE>\",\"children\":{\"childId\":\"<ID HERE>\",\"childType\":\"DISCOVER_TASK\"}}}", annotations={"readOnlyHint": False, "destructiveHint": True})
         async def add_children_to_case(
             input: Annotated[Any, Field(description="GraphQL: AddChildrenToCaseInput!")],
             customer_slug: Annotated[str | None, Field(default=None, description="Override the x-reliaquest-customer (OpCo) header.")] = None,
@@ -143,7 +143,7 @@ def register(mcp: FastMCP, *, read_only: bool) -> None:
             return await execute_operation(_DOC["addChildrenToCase"], {"input": input}, customer_slug=customer_slug)
 
         # cancelCase (mutation) — GraphQL operation, tool name "cancel_case"
-        @mcp.tool(name="cancel_case", description="Cases \u00b7 mutation cancelCase. Variables: input. Example variables: {\"input\":{\"caseId\":\"<ID HERE>\",\"closeCode\":\"\",\"reason\":\"\"}}")
+        @mcp.tool(name="cancel_case", description="Cases \u00b7 mutation cancelCase. Variables: input. Example variables: {\"input\":{\"caseId\":\"<ID HERE>\",\"closeCode\":\"\",\"reason\":\"\"}}", annotations={"readOnlyHint": False, "destructiveHint": True})
         async def cancel_case(
             input: Annotated[Any, Field(description="GraphQL: CancelCaseInput!")],
             customer_slug: Annotated[str | None, Field(default=None, description="Override the x-reliaquest-customer (OpCo) header.")] = None,
@@ -151,7 +151,7 @@ def register(mcp: FastMCP, *, read_only: bool) -> None:
             return await execute_operation(_DOC["cancelCase"], {"input": input}, customer_slug=customer_slug)
 
         # closeCase (mutation) — GraphQL operation, tool name "close_case"
-        @mcp.tool(name="close_case", description="Cases \u00b7 mutation closeCase. Variables: input. Example variables: {\"input\":{\"caseId\":\"<ID HERE>\",\"closeCode\":\"\",\"reason\":\"\"}}")
+        @mcp.tool(name="close_case", description="Cases \u00b7 mutation closeCase. Variables: input. Example variables: {\"input\":{\"caseId\":\"<ID HERE>\",\"closeCode\":\"\",\"reason\":\"\"}}", annotations={"readOnlyHint": False, "destructiveHint": True})
         async def close_case(
             input: Annotated[Any, Field(description="GraphQL: CloseCaseInput!")],
             customer_slug: Annotated[str | None, Field(default=None, description="Override the x-reliaquest-customer (OpCo) header.")] = None,
@@ -159,7 +159,7 @@ def register(mcp: FastMCP, *, read_only: bool) -> None:
             return await execute_operation(_DOC["closeCase"], {"input": input}, customer_slug=customer_slug)
 
         # createCase (mutation) — GraphQL operation, tool name "create_case"
-        @mcp.tool(name="create_case", description="Create a case. NOTE: `state` is effectively REQUIRED despite being schema-optional \u2014 omitting it makes the GreyMatter API return success=false with no error. Always pass `state` (e.g. NEW). `type` is required (GENERAL, DISCOVER_EXPOSURE, TEAMMATE); `severity` optional (INFORMATIONAL..CRITICAL). Variables: input. Example variables: {\"input\":{\"aiSummary\":\"\",\"attachmentIds\":[\"<ID HERE>\"],\"children\":{\"childId\":\"<ID HERE>\",\"childType\":\"DISCOVER_TASK\"},\"description\":\"\",\"dueAt\":\"2026-05-01T00:00:00.000Z\",\"owner\":\"<ID HERE>\",\"severity\":\"CRITICAL\",\"state\":\"CANCELLED\",\"subType\":\"COVERAGE_GAP\",\"title\":\"\",\"type\":\"DISCOVER_EXPOSURE\"}}")
+        @mcp.tool(name="create_case", description="Create a case. NOTE: `state` is effectively REQUIRED despite being schema-optional \u2014 omitting it makes the GreyMatter API return success=false with no error. Always pass `state` (e.g. NEW). `type` is required (GENERAL, DISCOVER_EXPOSURE, TEAMMATE); `severity` optional (INFORMATIONAL..CRITICAL). Variables: input. Example variables: {\"input\":{\"aiSummary\":\"\",\"attachmentIds\":[\"<ID HERE>\"],\"children\":{\"childId\":\"<ID HERE>\",\"childType\":\"DISCOVER_TASK\"},\"description\":\"\",\"dueAt\":\"2026-05-01T00:00:00.000Z\",\"owner\":\"<ID HERE>\",\"severity\":\"CRITICAL\",\"state\":\"CANCELLED\",\"subType\":\"COVERAGE_GAP\",\"title\":\"\",\"type\":\"DISCOVER_EXPOSURE\"}}", annotations={"readOnlyHint": False, "destructiveHint": True})
         async def create_case(
             input: Annotated[Any, Field(description="GraphQL: CreateCaseInput!")],
             customer_slug: Annotated[str | None, Field(default=None, description="Override the x-reliaquest-customer (OpCo) header.")] = None,
@@ -167,7 +167,7 @@ def register(mcp: FastMCP, *, read_only: bool) -> None:
             return await execute_operation(_DOC["createCase"], {"input": input}, customer_slug=customer_slug)
 
         # removeChildFromCase (mutation) — GraphQL operation, tool name "remove_child_from_case"
-        @mcp.tool(name="remove_child_from_case", description="Cases \u00b7 mutation removeChildFromCase. Variables: input. Example variables: {\"input\":{\"caseId\":\"<ID HERE>\",\"child\":{\"childId\":\"<ID HERE>\",\"childType\":\"DISCOVER_TASK\"}}}")
+        @mcp.tool(name="remove_child_from_case", description="Cases \u00b7 mutation removeChildFromCase. Variables: input. Example variables: {\"input\":{\"caseId\":\"<ID HERE>\",\"child\":{\"childId\":\"<ID HERE>\",\"childType\":\"DISCOVER_TASK\"}}}", annotations={"readOnlyHint": False, "destructiveHint": True})
         async def remove_child_from_case(
             input: Annotated[Any, Field(description="GraphQL: RemoveChildFromCaseInput!")],
             customer_slug: Annotated[str | None, Field(default=None, description="Override the x-reliaquest-customer (OpCo) header.")] = None,
@@ -175,7 +175,7 @@ def register(mcp: FastMCP, *, read_only: bool) -> None:
             return await execute_operation(_DOC["removeChildFromCase"], {"input": input}, customer_slug=customer_slug)
 
         # updateCase (mutation) — GraphQL operation, tool name "update_case"
-        @mcp.tool(name="update_case", description="Cases \u00b7 mutation updateCase. Variables: input. Example variables: {\"input\":{\"aiSummary\":\"\",\"caseId\":\"<ID HERE>\",\"description\":\"\",\"expirationDate\":\"2026-05-01T00:00:00.000Z\",\"severity\":\"CRITICAL\",\"state\":\"CANCELLED\",\"subType\":\"COVERAGE_GAP\",\"title\":\"\"}}")
+        @mcp.tool(name="update_case", description="Cases \u00b7 mutation updateCase. Variables: input. Example variables: {\"input\":{\"aiSummary\":\"\",\"caseId\":\"<ID HERE>\",\"description\":\"\",\"expirationDate\":\"2026-05-01T00:00:00.000Z\",\"severity\":\"CRITICAL\",\"state\":\"CANCELLED\",\"subType\":\"COVERAGE_GAP\",\"title\":\"\"}}", annotations={"readOnlyHint": False, "destructiveHint": True})
         async def update_case(
             input: Annotated[Any, Field(description="GraphQL: UpdateCaseInput!")],
             customer_slug: Annotated[str | None, Field(default=None, description="Override the x-reliaquest-customer (OpCo) header.")] = None,
@@ -183,7 +183,7 @@ def register(mcp: FastMCP, *, read_only: bool) -> None:
             return await execute_operation(_DOC["updateCase"], {"input": input}, customer_slug=customer_slug)
 
         # updateCaseDueDate (mutation) — GraphQL operation, tool name "update_case_due_date"
-        @mcp.tool(name="update_case_due_date", description="Cases \u00b7 mutation updateCaseDueDate. Variables: input. Example variables: {\"input\":{\"caseId\":\"<ID HERE>\",\"dueAt\":\"2026-05-01T00:00:00.000Z\"}}")
+        @mcp.tool(name="update_case_due_date", description="Cases \u00b7 mutation updateCaseDueDate. Variables: input. Example variables: {\"input\":{\"caseId\":\"<ID HERE>\",\"dueAt\":\"2026-05-01T00:00:00.000Z\"}}", annotations={"readOnlyHint": False, "destructiveHint": True})
         async def update_case_due_date(
             input: Annotated[Any, Field(description="GraphQL: UpdateCaseDueDateInput!")],
             customer_slug: Annotated[str | None, Field(default=None, description="Override the x-reliaquest-customer (OpCo) header.")] = None,
@@ -191,7 +191,7 @@ def register(mcp: FastMCP, *, read_only: bool) -> None:
             return await execute_operation(_DOC["updateCaseDueDate"], {"input": input}, customer_slug=customer_slug)
 
         # updateCaseOwner (mutation) — GraphQL operation, tool name "update_case_owner"
-        @mcp.tool(name="update_case_owner", description="Cases \u00b7 mutation updateCaseOwner. Variables: input. Example variables: {\"input\":{\"caseId\":\"<ID HERE>\",\"owner\":\"<ID HERE>\"}}")
+        @mcp.tool(name="update_case_owner", description="Cases \u00b7 mutation updateCaseOwner. Variables: input. Example variables: {\"input\":{\"caseId\":\"<ID HERE>\",\"owner\":\"<ID HERE>\"}}", annotations={"readOnlyHint": False, "destructiveHint": True})
         async def update_case_owner(
             input: Annotated[Any, Field(description="GraphQL: UpdateCaseOwnerInput!")],
             customer_slug: Annotated[str | None, Field(default=None, description="Override the x-reliaquest-customer (OpCo) header.")] = None,

@@ -35,7 +35,7 @@ _DOC: dict[str, str] = {
 def register(mcp: FastMCP, *, read_only: bool) -> None:
     # --- Queries (always registered) ---
     # identities (query) — GraphQL operation, tool name "identities"
-    @mcp.tool(name="identities", description="Identities \u00b7 query identities. Variables: after, filter, first, order. Example variables: {\"after\":\"T18w\",\"filter\":{\"created\":{\"date\":\"2026-05-01T00:00:00.000Z\",\"operator\":\"AFTER\"},\"groups\":[\"\"],\"roles\":[\"\"],\"search\":\"\",\"workLocations\":[\"\"]},\"first\":10,\"order\":{\"direction\":\"ASC\",\"orderBy\":\"GROUP\"}}")
+    @mcp.tool(name="identities", description="Identities \u00b7 query identities. Variables: after, filter, first, order. Example variables: {\"after\":\"T18w\",\"filter\":{\"created\":{\"date\":\"2026-05-01T00:00:00.000Z\",\"operator\":\"AFTER\"},\"groups\":[\"\"],\"roles\":[\"\"],\"search\":\"\",\"workLocations\":[\"\"]},\"first\":10,\"order\":{\"direction\":\"ASC\",\"orderBy\":\"GROUP\"}}", annotations={"readOnlyHint": True})
     async def identities(
         after: Annotated[str | None, Field(default=None, description="GraphQL: String")] = None,
         filter: Annotated[Any | None, Field(default=None, description="GraphQL: IdentityFilter")] = None,

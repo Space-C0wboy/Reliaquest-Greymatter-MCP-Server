@@ -36,7 +36,7 @@ _DOC: dict[str, str] = {
 def register(mcp: FastMCP, *, read_only: bool) -> None:
     # --- Queries (always registered) ---
     # customer (query) — GraphQL operation, tool name "customer"
-    @mcp.tool(name="customer", description="Customer \u00b7 query customer. Variables: after, first, after1, first1. Example variables: {\"after\":\"T18w\",\"first\":10,\"after1\":\"T18w\",\"first1\":10}")
+    @mcp.tool(name="customer", description="Customer \u00b7 query customer. Variables: after, first, after1, first1. Example variables: {\"after\":\"T18w\",\"first\":10,\"after1\":\"T18w\",\"first1\":10}", annotations={"readOnlyHint": True})
     async def customer(
         after: Annotated[str | None, Field(default=None, description="GraphQL: String")] = None,
         first: Annotated[int | None, Field(default=None, description="GraphQL: Int")] = None,
@@ -47,7 +47,7 @@ def register(mcp: FastMCP, *, read_only: bool) -> None:
         return await execute_operation(_DOC["customer"], {"after": after, "first": first, "after1": after1, "first1": first1}, customer_slug=customer_slug)
 
     # customers (query) — GraphQL operation, tool name "customers"
-    @mcp.tool(name="customers", description="Customer \u00b7 query customers. Variables: after, filter, first, notFilter, order. Example variables: {\"after\":\"T18w\",\"filter\":{\"accessGroups\":[\"<ID HERE>\"],\"ids\":[\"<ID HERE>\"],\"name\":\"\",\"pods\":[\"<ID HERE>\"],\"roles\":[\"<ID HERE>\"],\"users\":[\"<ID HERE>\"]},\"first\":10,\"notFilter\":{\"accessGroups\":[\"<ID HERE>\"],\"ids\":[\"<ID HERE>\"],\"name\":\"\",\"pods\":[\"<ID HERE>\"],\"roles\":[\"<ID HERE>\"],\"users\":[\"<ID HERE>\"...")
+    @mcp.tool(name="customers", description="Customer \u00b7 query customers. Variables: after, filter, first, notFilter, order. Example variables: {\"after\":\"T18w\",\"filter\":{\"accessGroups\":[\"<ID HERE>\"],\"ids\":[\"<ID HERE>\"],\"name\":\"\",\"pods\":[\"<ID HERE>\"],\"roles\":[\"<ID HERE>\"],\"users\":[\"<ID HERE>\"]},\"first\":10,\"notFilter\":{\"accessGroups\":[\"<ID HERE>\"],\"ids\":[\"<ID HERE>\"],\"name\":\"\",\"pods\":[\"<ID HERE>\"],\"roles\":[\"<ID HERE>\"],\"users\":[\"<ID HERE>\"...", annotations={"readOnlyHint": True})
     async def customers(
         after: Annotated[str | None, Field(default=None, description="GraphQL: String")] = None,
         filter: Annotated[Any | None, Field(default=None, description="GraphQL: CustomerFilter")] = None,

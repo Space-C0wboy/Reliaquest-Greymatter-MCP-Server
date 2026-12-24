@@ -35,7 +35,7 @@ _DOC: dict[str, str] = {
 def register(mcp: FastMCP, *, read_only: bool) -> None:
     # --- Queries (always registered) ---
     # audits (query) — GraphQL operation, tool name "audits"
-    @mcp.tool(name="audits", description="User Activity \u00b7 query audits. Variables: after, filter, first, order. Example variables: {\"after\":\"T18w\",\"filter\":{\"objectId\":\"\"},\"first\":10,\"order\":{\"direction\":\"ASC\",\"orderBy\":\"ACTION_TYPE\"}}")
+    @mcp.tool(name="audits", description="User Activity \u00b7 query audits. Variables: after, filter, first, order. Example variables: {\"after\":\"T18w\",\"filter\":{\"objectId\":\"\"},\"first\":10,\"order\":{\"direction\":\"ASC\",\"orderBy\":\"ACTION_TYPE\"}}", annotations={"readOnlyHint": True})
     async def audits(
         after: Annotated[str | None, Field(default=None, description="GraphQL: String")] = None,
         filter: Annotated[Any | None, Field(default=None, description="GraphQL: AuditActionFilter")] = None,

@@ -15,6 +15,8 @@ from typing import Annotated, Any
 from fastmcp import FastMCP
 from pydantic import Field
 
+from ..redact import redact
+
 # ``is_mutation_document`` lives in ``_common`` so the shared executor can use it
 # to decide retry-safety; it is re-exported here because this module (and its
 # tests) is its original home and read-only enforcement consults it directly.
@@ -38,8 +40,11 @@ def register(mcp: FastMCP, *, read_only: bool) -> None:
             "Run an arbitrary GraphQL document against the GreyMatter API. Use this "
             "for operations not covered by a dedicated tool. Provide the full query/"
             "mutation string and an optional variables object. When the server is in "
-            "read-only mode, mutation documents are rejected."
+            "read-only mode, mutations and block strings (triple quotes) are rejected. Values are "
+            "replaced with [redacted] when their field name, or the name/key beside them, looks "
+            "like a secret (password, token, API key). Secrets inside other text are not detected."
         ),
+        annotations={"readOnlyHint": read_only, "destructiveHint": not read_only},
     )
     async def graphql_query(
         query: Annotated[str, Field(description="The full GraphQL query or mutation document.")],
@@ -61,7 +66,7 @@ def register(mcp: FastMCP, *, read_only: bool) -> None:
                 header on multi-OpCo accounts.
 
         Returns:
-            The operation's ``data`` payload.
+            The operation's ``data`` payload, with secret values redacted.
 
         Raises:
             ValueError: if the server is read-only and ``query`` is detected as a
@@ -71,8 +76,10 @@ def register(mcp: FastMCP, *, read_only: bool) -> None:
         # is intentionally conservative (see is_mutation_document).
         if read_only and is_mutation_document(query):
             raise ValueError(
-                "Server is in read-only mode (GREYMATTER_READ_ONLY); mutations are disabled."
+                "Server is in read-only mode (GREYMATTER_READ_ONLY); mutations, and documents "
+                "that cannot be parsed, are refused. So are block strings (triple quotes): pass the "
+                "text as a variable or in an ordinary string."
             )
         # Delegate to the shared executor, which normalizes variables and runs the
         # document via the shared client.
-        return await execute_operation(query, variables, customer_slug=customer_slug)
+        return redact(await execute_operation(query, variables, customer_slug=customer_slug))

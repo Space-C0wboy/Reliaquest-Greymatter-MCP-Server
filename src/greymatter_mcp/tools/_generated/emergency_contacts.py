@@ -40,7 +40,7 @@ _DOC: dict[str, str] = {
 def register(mcp: FastMCP, *, read_only: bool) -> None:
     # --- Queries (always registered) ---
     # emergencyContact (query) — GraphQL operation, tool name "emergency_contact"
-    @mcp.tool(name="emergency_contact", description="Emergency Contacts \u00b7 query emergencyContact. Variables: after, first, after1, first1, after2, filter, first2, order, after3, filter1, first3, order1, after4, filter2, first4, id. Example variables: {\"after\":\"T18w\",\"first\":10,\"after1\":\"T18w\",\"first1\":10,\"after2\":\"T18w\",\"filter\":{\"customers\":[\"<ID HERE>\"],\"ids\":[\"<ID HERE>\"],\"name\":\"\",\"pods\":[\"<ID HERE>\"],\"roles\":[\"<ID HERE>\"],\"users\":[\"<ID HERE>\"]},\"first2\":10,\"order\":{\"direction\":\"ASC\",\"orderBy\":\"NAME\"},\"after3\":\"T18w\",\"filter1\":{\"accessGro...")
+    @mcp.tool(name="emergency_contact", description="Emergency Contacts \u00b7 query emergencyContact. Variables: after, first, after1, first1, after2, filter, first2, order, after3, filter1, first3, order1, after4, filter2, first4, id. Example variables: {\"after\":\"T18w\",\"first\":10,\"after1\":\"T18w\",\"first1\":10,\"after2\":\"T18w\",\"filter\":{\"customers\":[\"<ID HERE>\"],\"ids\":[\"<ID HERE>\"],\"name\":\"\",\"pods\":[\"<ID HERE>\"],\"roles\":[\"<ID HERE>\"],\"users\":[\"<ID HERE>\"]},\"first2\":10,\"order\":{\"direction\":\"ASC\",\"orderBy\":\"NAME\"},\"after3\":\"T18w\",\"filter1\":{\"accessGro...", annotations={"readOnlyHint": True})
     async def emergency_contact(
         id: Annotated[str, Field(description="GraphQL: ID!")],
         after: Annotated[str | None, Field(default=None, description="GraphQL: String")] = None,
@@ -63,7 +63,7 @@ def register(mcp: FastMCP, *, read_only: bool) -> None:
         return await execute_operation(_DOC["emergencyContact"], {"id": id, "after": after, "first": first, "after1": after1, "first1": first1, "after2": after2, "filter": filter, "first2": first2, "order": order, "after3": after3, "filter1": filter1, "first3": first3, "order1": order1, "after4": after4, "filter2": filter2, "first4": first4}, customer_slug=customer_slug)
 
     # emergencyContacts (query) — GraphQL operation, tool name "emergency_contacts"
-    @mcp.tool(name="emergency_contacts", description="Emergency Contacts \u00b7 query emergencyContacts. Variables: after, filter, first, order. Example variables: {\"after\":\"T18w\",\"filter\":{\"available\":true,\"callCategories\":[\"ENGINEERING\"],\"greyMatterUser\":true},\"first\":10,\"order\":{\"direction\":\"ASC\",\"orderBy\":\"CALL_CATEGORY\"}}")
+    @mcp.tool(name="emergency_contacts", description="Emergency Contacts \u00b7 query emergencyContacts. Variables: after, filter, first, order. Example variables: {\"after\":\"T18w\",\"filter\":{\"available\":true,\"callCategories\":[\"ENGINEERING\"],\"greyMatterUser\":true},\"first\":10,\"order\":{\"direction\":\"ASC\",\"orderBy\":\"CALL_CATEGORY\"}}", annotations={"readOnlyHint": True})
     async def emergency_contacts(
         after: Annotated[str | None, Field(default=None, description="GraphQL: String")] = None,
         filter: Annotated[Any | None, Field(default=None, description="GraphQL: EmergencyContactFilter")] = None,
@@ -76,7 +76,7 @@ def register(mcp: FastMCP, *, read_only: bool) -> None:
     if not read_only:
         # --- Mutations (registered only when read_only is False) ---
         # createEmergencyContact (mutation) — GraphQL operation, tool name "create_emergency_contact"
-        @mcp.tool(name="create_emergency_contact", description="Emergency Contacts \u00b7 mutation createEmergencyContact. Variables: input. Example variables: {\"input\":{\"callAttempts\":0,\"callCategories\":[\"ENGINEERING\"],\"callOrder\":0,\"callWindows\":{\"daysOfWeek\":[\"FRIDAY\"],\"endTime\":\"\",\"startTime\":\"\",\"timeZone\":\"\"},\"fullName\":\"\",\"phoneNumber\":\"\",\"userId\":\"<ID HERE>\"}}")
+        @mcp.tool(name="create_emergency_contact", description="Emergency Contacts \u00b7 mutation createEmergencyContact. Variables: input. Example variables: {\"input\":{\"callAttempts\":0,\"callCategories\":[\"ENGINEERING\"],\"callOrder\":0,\"callWindows\":{\"daysOfWeek\":[\"FRIDAY\"],\"endTime\":\"\",\"startTime\":\"\",\"timeZone\":\"\"},\"fullName\":\"\",\"phoneNumber\":\"\",\"userId\":\"<ID HERE>\"}}", annotations={"readOnlyHint": False, "destructiveHint": True})
         async def create_emergency_contact(
             input: Annotated[Any, Field(description="GraphQL: CreateEmergencyContactInput!")],
             customer_slug: Annotated[str | None, Field(default=None, description="Override the x-reliaquest-customer (OpCo) header.")] = None,
@@ -84,7 +84,7 @@ def register(mcp: FastMCP, *, read_only: bool) -> None:
             return await execute_operation(_DOC["createEmergencyContact"], {"input": input}, customer_slug=customer_slug)
 
         # deleteEmergencyContact (mutation) — GraphQL operation, tool name "delete_emergency_contact"
-        @mcp.tool(name="delete_emergency_contact", description="Emergency Contacts \u00b7 mutation deleteEmergencyContact. Variables: id. Example variables: {\"id\":\"<ID HERE>\"}")
+        @mcp.tool(name="delete_emergency_contact", description="Emergency Contacts \u00b7 mutation deleteEmergencyContact. Variables: id. Example variables: {\"id\":\"<ID HERE>\"}", annotations={"readOnlyHint": False, "destructiveHint": True})
         async def delete_emergency_contact(
             id: Annotated[str, Field(description="GraphQL: ID!")],
             customer_slug: Annotated[str | None, Field(default=None, description="Override the x-reliaquest-customer (OpCo) header.")] = None,
@@ -92,7 +92,7 @@ def register(mcp: FastMCP, *, read_only: bool) -> None:
             return await execute_operation(_DOC["deleteEmergencyContact"], {"id": id}, customer_slug=customer_slug)
 
         # updateCallOrder (mutation) — GraphQL operation, tool name "update_call_order"
-        @mcp.tool(name="update_call_order", description="Emergency Contacts \u00b7 mutation updateCallOrder. Variables: callOrder, id. Example variables: {\"callOrder\":0,\"id\":\"<ID HERE>\"}")
+        @mcp.tool(name="update_call_order", description="Emergency Contacts \u00b7 mutation updateCallOrder. Variables: callOrder, id. Example variables: {\"callOrder\":0,\"id\":\"<ID HERE>\"}", annotations={"readOnlyHint": False, "destructiveHint": True})
         async def update_call_order(
             callOrder: Annotated[int, Field(description="GraphQL: Int!")],
             id: Annotated[str, Field(description="GraphQL: ID!")],
@@ -101,7 +101,7 @@ def register(mcp: FastMCP, *, read_only: bool) -> None:
             return await execute_operation(_DOC["updateCallOrder"], {"callOrder": callOrder, "id": id}, customer_slug=customer_slug)
 
         # updateEmergencyContact (mutation) — GraphQL operation, tool name "update_emergency_contact"
-        @mcp.tool(name="update_emergency_contact", description="Emergency Contacts \u00b7 mutation updateEmergencyContact. Variables: input. Example variables: {\"input\":{\"callAttempts\":0,\"callCategories\":[\"ENGINEERING\"],\"callWindows\":{\"daysOfWeek\":[\"FRIDAY\"],\"endTime\":\"\",\"startTime\":\"\",\"timeZone\":\"\"},\"id\":\"<ID HERE>\",\"phoneNumber\":\"\"}}")
+        @mcp.tool(name="update_emergency_contact", description="Emergency Contacts \u00b7 mutation updateEmergencyContact. Variables: input. Example variables: {\"input\":{\"callAttempts\":0,\"callCategories\":[\"ENGINEERING\"],\"callWindows\":{\"daysOfWeek\":[\"FRIDAY\"],\"endTime\":\"\",\"startTime\":\"\",\"timeZone\":\"\"},\"id\":\"<ID HERE>\",\"phoneNumber\":\"\"}}", annotations={"readOnlyHint": False, "destructiveHint": True})
         async def update_emergency_contact(
             input: Annotated[Any, Field(description="GraphQL: UpdateEmergencyContactInput!")],
             customer_slug: Annotated[str | None, Field(default=None, description="Override the x-reliaquest-customer (OpCo) header.")] = None,

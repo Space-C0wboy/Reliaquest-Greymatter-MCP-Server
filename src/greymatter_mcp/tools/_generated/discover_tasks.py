@@ -39,7 +39,7 @@ _DOC: dict[str, str] = {
 def register(mcp: FastMCP, *, read_only: bool) -> None:
     # --- Queries (always registered) ---
     # discoverTask (query) — GraphQL operation, tool name "discover_task"
-    @mcp.tool(name="discover_task", description="Discover Tasks \u00b7 query discoverTask. Variables: after, filter, first, order, after1, filter1, first1, order1, after2, filter2, first2, order2, after3, filter3, first3, after4, filter4, first4, order4, after5, first5, after6, first6, after7, first7, after8, first8, after9, filter5, first9, order5, after10, first10, after11, first11, by. Example variables: {\"after\":\"T18w\",\"filter\":{\"created\":{\"earliest\":\"2026-05-01T00:00:00.000Z\",\"latest\":\"2026-05-01T00:00:00.000Z\"}},\"first\":10,\"order\":{\"direction\":\"ASC\",\"orderByList\":[\"CREATED_AT\"]},\"after1\":\"T18w\",\"filter1\":{\"customers\":[\"<ID HERE>\"],\"ids\":[\"<ID HERE>\"],\"name\":\"\",\"pods\":[\"<ID HERE>\"],\"roles\":[\"<I...")
+    @mcp.tool(name="discover_task", description="Discover Tasks \u00b7 query discoverTask. Variables: after, filter, first, order, after1, filter1, first1, order1, after2, filter2, first2, order2, after3, filter3, first3, after4, filter4, first4, order4, after5, first5, after6, first6, after7, first7, after8, first8, after9, filter5, first9, order5, after10, first10, after11, first11, by. Example variables: {\"after\":\"T18w\",\"filter\":{\"created\":{\"earliest\":\"2026-05-01T00:00:00.000Z\",\"latest\":\"2026-05-01T00:00:00.000Z\"}},\"first\":10,\"order\":{\"direction\":\"ASC\",\"orderByList\":[\"CREATED_AT\"]},\"after1\":\"T18w\",\"filter1\":{\"customers\":[\"<ID HERE>\"],\"ids\":[\"<ID HERE>\"],\"name\":\"\",\"pods\":[\"<ID HERE>\"],\"roles\":[\"<I...", annotations={"readOnlyHint": True})
     async def discover_task(
         by: Annotated[Any, Field(description="GraphQL: DiscoverTaskBy!")],
         after: Annotated[str | None, Field(default=None, description="GraphQL: String")] = None,
@@ -82,7 +82,7 @@ def register(mcp: FastMCP, *, read_only: bool) -> None:
         return await execute_operation(_DOC["discoverTask"], {"by": by, "after": after, "filter": filter, "first": first, "order": order, "after1": after1, "filter1": filter1, "first1": first1, "order1": order1, "after2": after2, "filter2": filter2, "first2": first2, "order2": order2, "after3": after3, "filter3": filter3, "first3": first3, "after4": after4, "filter4": filter4, "first4": first4, "order4": order4, "after5": after5, "first5": first5, "after6": after6, "first6": first6, "after7": after7, "first7": first7, "after8": after8, "first8": first8, "after9": after9, "filter5": filter5, "first9": first9, "order5": order5, "after10": after10, "first10": first10, "after11": after11, "first11": first11}, customer_slug=customer_slug)
 
     # discoverTasks (query) — GraphQL operation, tool name "discover_tasks"
-    @mcp.tool(name="discover_tasks", description="Discover Tasks \u00b7 query discoverTasks. Variables: after, filter, first, order, after1, filter1, first1, order1, after2, filter2, first2, order2. Example variables: {\"after\":\"T18w\",\"filter\":{\"created\":{\"earliest\":\"2026-05-01T00:00:00.000Z\",\"latest\":\"2026-05-01T00:00:00.000Z\"}},\"first\":10,\"order\":{\"direction\":\"ASC\",\"orderByList\":[\"CREATED_AT\"]},\"after1\":\"T18w\",\"filter1\":{\"created\":{\"earliest\":\"2026-05-01T00:00:00.000Z\",\"latest\":\"2026-05-01T00:00:00.000Z\"}},\"f...")
+    @mcp.tool(name="discover_tasks", description="Discover Tasks \u00b7 query discoverTasks. Variables: after, filter, first, order, after1, filter1, first1, order1, after2, filter2, first2, order2. Example variables: {\"after\":\"T18w\",\"filter\":{\"created\":{\"earliest\":\"2026-05-01T00:00:00.000Z\",\"latest\":\"2026-05-01T00:00:00.000Z\"}},\"first\":10,\"order\":{\"direction\":\"ASC\",\"orderByList\":[\"CREATED_AT\"]},\"after1\":\"T18w\",\"filter1\":{\"created\":{\"earliest\":\"2026-05-01T00:00:00.000Z\",\"latest\":\"2026-05-01T00:00:00.000Z\"}},\"f...", annotations={"readOnlyHint": True})
     async def discover_tasks(
         after: Annotated[str | None, Field(default=None, description="GraphQL: String")] = None,
         filter: Annotated[Any | None, Field(default=None, description="GraphQL: DiscoverTaskActivityFilter")] = None,
@@ -103,7 +103,7 @@ def register(mcp: FastMCP, *, read_only: bool) -> None:
     if not read_only:
         # --- Mutations (registered only when read_only is False) ---
         # assignDiscoverTask (mutation) — GraphQL operation, tool name "assign_discover_task"
-        @mcp.tool(name="assign_discover_task", description="Discover Tasks \u00b7 mutation assignDiscoverTask. Variables: input. Example variables: {\"input\":{\"assignee\":\"<ID HERE>\",\"discoverTaskId\":\"<ID HERE>\"}}")
+        @mcp.tool(name="assign_discover_task", description="Discover Tasks \u00b7 mutation assignDiscoverTask. Variables: input. Example variables: {\"input\":{\"assignee\":\"<ID HERE>\",\"discoverTaskId\":\"<ID HERE>\"}}", annotations={"readOnlyHint": False, "destructiveHint": True})
         async def assign_discover_task(
             input: Annotated[Any, Field(description="GraphQL: AssignDiscoverTaskInput!")],
             customer_slug: Annotated[str | None, Field(default=None, description="Override the x-reliaquest-customer (OpCo) header.")] = None,
@@ -111,7 +111,7 @@ def register(mcp: FastMCP, *, read_only: bool) -> None:
             return await execute_operation(_DOC["assignDiscoverTask"], {"input": input}, customer_slug=customer_slug)
 
         # closeDiscoverTask (mutation) — GraphQL operation, tool name "close_discover_task"
-        @mcp.tool(name="close_discover_task", description="Discover Tasks \u00b7 mutation closeDiscoverTask. Variables: input. Example variables: {\"input\":{\"closeCode\":\"ACCEPTED_RISK\",\"discoverTaskId\":\"<ID HERE>\"}}")
+        @mcp.tool(name="close_discover_task", description="Discover Tasks \u00b7 mutation closeDiscoverTask. Variables: input. Example variables: {\"input\":{\"closeCode\":\"ACCEPTED_RISK\",\"discoverTaskId\":\"<ID HERE>\"}}", annotations={"readOnlyHint": False, "destructiveHint": True})
         async def close_discover_task(
             input: Annotated[Any, Field(description="GraphQL: CloseDiscoverTaskInput!")],
             customer_slug: Annotated[str | None, Field(default=None, description="Override the x-reliaquest-customer (OpCo) header.")] = None,
@@ -119,7 +119,7 @@ def register(mcp: FastMCP, *, read_only: bool) -> None:
             return await execute_operation(_DOC["closeDiscoverTask"], {"input": input}, customer_slug=customer_slug)
 
         # updateDiscoverTaskState (mutation) — GraphQL operation, tool name "update_discover_task_state"
-        @mcp.tool(name="update_discover_task_state", description="Discover Tasks \u00b7 mutation updateDiscoverTaskState. Variables: input. Example variables: {\"input\":{\"discoverTaskId\":\"<ID HERE>\",\"state\":\"CLOSED\"}}")
+        @mcp.tool(name="update_discover_task_state", description="Discover Tasks \u00b7 mutation updateDiscoverTaskState. Variables: input. Example variables: {\"input\":{\"discoverTaskId\":\"<ID HERE>\",\"state\":\"CLOSED\"}}", annotations={"readOnlyHint": False, "destructiveHint": True})
         async def update_discover_task_state(
             input: Annotated[Any, Field(description="GraphQL: UpdateDiscoverTaskStateInput!")],
             customer_slug: Annotated[str | None, Field(default=None, description="Override the x-reliaquest-customer (OpCo) header.")] = None,

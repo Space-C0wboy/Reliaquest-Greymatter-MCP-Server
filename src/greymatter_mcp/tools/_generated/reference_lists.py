@@ -45,7 +45,7 @@ _DOC: dict[str, str] = {
 def register(mcp: FastMCP, *, read_only: bool) -> None:
     # --- Queries (always registered) ---
     # referenceList (query) — GraphQL operation, tool name "reference_list"
-    @mcp.tool(name="reference_list", description="Reference Lists \u00b7 query referenceList. Variables: after, filter, first, order, after1, filter1, first1, order1, after2, filter2, first2, after3, columnSelector, filter3, first3, order3, after4, filter4, first4, order4, after5, filter5, first5, order5, after6, filter6, first6, id. Example variables: {\"after\":\"T18w\",\"filter\":{\"customers\":[\"<ID HERE>\"],\"ids\":[\"<ID HERE>\"],\"name\":\"\",\"pods\":[\"<ID HERE>\"],\"roles\":[\"<ID HERE>\"],\"users\":[\"<ID HERE>\"]},\"first\":10,\"order\":{\"direction\":\"ASC\",\"orderBy\":\"NAME\"},\"after1\":\"T18w\",\"filter1\":{\"accessGroups\":[\"<ID HERE>\"],\"customers\":[\"<ID HERE>\"],\"ids\":[\"<ID...")
+    @mcp.tool(name="reference_list", description="Reference Lists \u00b7 query referenceList. Variables: after, filter, first, order, after1, filter1, first1, order1, after2, filter2, first2, after3, columnSelector, filter3, first3, order3, after4, filter4, first4, order4, after5, filter5, first5, order5, after6, filter6, first6, id. Example variables: {\"after\":\"T18w\",\"filter\":{\"customers\":[\"<ID HERE>\"],\"ids\":[\"<ID HERE>\"],\"name\":\"\",\"pods\":[\"<ID HERE>\"],\"roles\":[\"<ID HERE>\"],\"users\":[\"<ID HERE>\"]},\"first\":10,\"order\":{\"direction\":\"ASC\",\"orderBy\":\"NAME\"},\"after1\":\"T18w\",\"filter1\":{\"accessGroups\":[\"<ID HERE>\"],\"customers\":[\"<ID HERE>\"],\"ids\":[\"<ID...", annotations={"readOnlyHint": True})
     async def reference_list(
         id: Annotated[str, Field(description="GraphQL: ID!")],
         after: Annotated[str | None, Field(default=None, description="GraphQL: String")] = None,
@@ -80,7 +80,7 @@ def register(mcp: FastMCP, *, read_only: bool) -> None:
         return await execute_operation(_DOC["referenceList"], {"id": id, "after": after, "filter": filter, "first": first, "order": order, "after1": after1, "filter1": filter1, "first1": first1, "order1": order1, "after2": after2, "filter2": filter2, "first2": first2, "after3": after3, "columnSelector": columnSelector, "filter3": filter3, "first3": first3, "order3": order3, "after4": after4, "filter4": filter4, "first4": first4, "order4": order4, "after5": after5, "filter5": filter5, "first5": first5, "order5": order5, "after6": after6, "filter6": filter6, "first6": first6}, customer_slug=customer_slug)
 
     # referenceLists (query) — GraphQL operation, tool name "reference_lists"
-    @mcp.tool(name="reference_lists", description="Reference Lists \u00b7 query referenceLists. Variables: after, filter, first, order. Example variables: {\"after\":\"T18w\",\"filter\":{\"dataTagging\":true,\"queryReference\":true,\"search\":\"\"},\"first\":10,\"order\":{\"direction\":\"ASC\",\"orderBy\":\"CREATED_AT\"}}")
+    @mcp.tool(name="reference_lists", description="Reference Lists \u00b7 query referenceLists. Variables: after, filter, first, order. Example variables: {\"after\":\"T18w\",\"filter\":{\"dataTagging\":true,\"queryReference\":true,\"search\":\"\"},\"first\":10,\"order\":{\"direction\":\"ASC\",\"orderBy\":\"CREATED_AT\"}}", annotations={"readOnlyHint": True})
     async def reference_lists(
         after: Annotated[str | None, Field(default=None, description="GraphQL: String")] = None,
         filter: Annotated[Any | None, Field(default=None, description="GraphQL: ReferenceListFilter")] = None,
@@ -93,7 +93,7 @@ def register(mcp: FastMCP, *, read_only: bool) -> None:
     if not read_only:
         # --- Mutations (registered only when read_only is False) ---
         # createReferenceList (mutation) — GraphQL operation, tool name "create_reference_list"
-        @mcp.tool(name="create_reference_list", description="Reference Lists \u00b7 mutation createReferenceList. Variables: after, columnSelector, filter, first, order, input. Example variables: {\"after\":\"T18w\",\"columnSelector\":{\"columns\":[\"<ID HERE>\"],\"linkedFields\":[\"\"]},\"filter\":{\"listConditions\":{\"caseInsensitive\":true,\"column\":\"<ID HERE>\",\"values\":[\"\"]},\"operator\":\"AND\",\"search\":\"\"},\"first\":10,\"order\":{\"direction\":\"ASC\",\"orderBy\":\"CREATED_AT\"},\"input\":{\"dataTagging\":true,\"descriptio...")
+        @mcp.tool(name="create_reference_list", description="Reference Lists \u00b7 mutation createReferenceList. Variables: after, columnSelector, filter, first, order, input. Example variables: {\"after\":\"T18w\",\"columnSelector\":{\"columns\":[\"<ID HERE>\"],\"linkedFields\":[\"\"]},\"filter\":{\"listConditions\":{\"caseInsensitive\":true,\"column\":\"<ID HERE>\",\"values\":[\"\"]},\"operator\":\"AND\",\"search\":\"\"},\"first\":10,\"order\":{\"direction\":\"ASC\",\"orderBy\":\"CREATED_AT\"},\"input\":{\"dataTagging\":true,\"descriptio...", annotations={"readOnlyHint": False, "destructiveHint": True})
         async def create_reference_list(
             input: Annotated[Any, Field(description="GraphQL: CreateReferenceListInput!")],
             after: Annotated[str | None, Field(default=None, description="GraphQL: String")] = None,
@@ -106,7 +106,7 @@ def register(mcp: FastMCP, *, read_only: bool) -> None:
             return await execute_operation(_DOC["createReferenceList"], {"input": input, "after": after, "columnSelector": columnSelector, "filter": filter, "first": first, "order": order}, customer_slug=customer_slug)
 
         # createReferenceListColumn (mutation) — GraphQL operation, tool name "create_reference_list_column"
-        @mcp.tool(name="create_reference_list_column", description="Reference Lists \u00b7 mutation createReferenceListColumn. Variables: input. Example variables: {\"input\":{\"description\":\"\",\"linkedFields\":[\"\"],\"name\":\"\",\"referenceList\":\"<ID HERE>\",\"type\":\"BOOLEAN\"}}")
+        @mcp.tool(name="create_reference_list_column", description="Reference Lists \u00b7 mutation createReferenceListColumn. Variables: input. Example variables: {\"input\":{\"description\":\"\",\"linkedFields\":[\"\"],\"name\":\"\",\"referenceList\":\"<ID HERE>\",\"type\":\"BOOLEAN\"}}", annotations={"readOnlyHint": False, "destructiveHint": True})
         async def create_reference_list_column(
             input: Annotated[Any, Field(description="GraphQL: CreateReferenceListColumnInput!")],
             customer_slug: Annotated[str | None, Field(default=None, description="Override the x-reliaquest-customer (OpCo) header.")] = None,
@@ -114,7 +114,7 @@ def register(mcp: FastMCP, *, read_only: bool) -> None:
             return await execute_operation(_DOC["createReferenceListColumn"], {"input": input}, customer_slug=customer_slug)
 
         # createReferenceListRow (mutation) — GraphQL operation, tool name "create_reference_list_row"
-        @mcp.tool(name="create_reference_list_row", description="Reference Lists \u00b7 mutation createReferenceListRow. Variables: input. Example variables: {\"input\":{\"referenceList\":\"<ID HERE>\",\"values\":{\"column\":\"<ID HERE>\",\"value\":\"\"}}}")
+        @mcp.tool(name="create_reference_list_row", description="Reference Lists \u00b7 mutation createReferenceListRow. Variables: input. Example variables: {\"input\":{\"referenceList\":\"<ID HERE>\",\"values\":{\"column\":\"<ID HERE>\",\"value\":\"\"}}}", annotations={"readOnlyHint": False, "destructiveHint": True})
         async def create_reference_list_row(
             input: Annotated[Any, Field(description="GraphQL: CreateReferenceListRowInput!")],
             customer_slug: Annotated[str | None, Field(default=None, description="Override the x-reliaquest-customer (OpCo) header.")] = None,
@@ -122,7 +122,7 @@ def register(mcp: FastMCP, *, read_only: bool) -> None:
             return await execute_operation(_DOC["createReferenceListRow"], {"input": input}, customer_slug=customer_slug)
 
         # deleteReferenceList (mutation) — GraphQL operation, tool name "delete_reference_list"
-        @mcp.tool(name="delete_reference_list", description="Reference Lists \u00b7 mutation deleteReferenceList. Variables: after, columnSelector, filter, first, order, id. Example variables: {\"after\":\"T18w\",\"columnSelector\":{\"columns\":[\"<ID HERE>\"],\"linkedFields\":[\"\"]},\"filter\":{\"listConditions\":{\"caseInsensitive\":true,\"column\":\"<ID HERE>\",\"values\":[\"\"]},\"operator\":\"AND\",\"search\":\"\"},\"first\":10,\"order\":{\"direction\":\"ASC\",\"orderBy\":\"CREATED_AT\"},\"id\":\"<ID HERE>\"}")
+        @mcp.tool(name="delete_reference_list", description="Reference Lists \u00b7 mutation deleteReferenceList. Variables: after, columnSelector, filter, first, order, id. Example variables: {\"after\":\"T18w\",\"columnSelector\":{\"columns\":[\"<ID HERE>\"],\"linkedFields\":[\"\"]},\"filter\":{\"listConditions\":{\"caseInsensitive\":true,\"column\":\"<ID HERE>\",\"values\":[\"\"]},\"operator\":\"AND\",\"search\":\"\"},\"first\":10,\"order\":{\"direction\":\"ASC\",\"orderBy\":\"CREATED_AT\"},\"id\":\"<ID HERE>\"}", annotations={"readOnlyHint": False, "destructiveHint": True})
         async def delete_reference_list(
             id: Annotated[str, Field(description="GraphQL: ID!")],
             after: Annotated[str | None, Field(default=None, description="GraphQL: String")] = None,
@@ -135,7 +135,7 @@ def register(mcp: FastMCP, *, read_only: bool) -> None:
             return await execute_operation(_DOC["deleteReferenceList"], {"id": id, "after": after, "columnSelector": columnSelector, "filter": filter, "first": first, "order": order}, customer_slug=customer_slug)
 
         # deleteReferenceListColumn (mutation) — GraphQL operation, tool name "delete_reference_list_column"
-        @mcp.tool(name="delete_reference_list_column", description="Reference Lists \u00b7 mutation deleteReferenceListColumn. Variables: id. Example variables: {\"id\":\"<ID HERE>\"}")
+        @mcp.tool(name="delete_reference_list_column", description="Reference Lists \u00b7 mutation deleteReferenceListColumn. Variables: id. Example variables: {\"id\":\"<ID HERE>\"}", annotations={"readOnlyHint": False, "destructiveHint": True})
         async def delete_reference_list_column(
             id: Annotated[str, Field(description="GraphQL: ID!")],
             customer_slug: Annotated[str | None, Field(default=None, description="Override the x-reliaquest-customer (OpCo) header.")] = None,
@@ -143,7 +143,7 @@ def register(mcp: FastMCP, *, read_only: bool) -> None:
             return await execute_operation(_DOC["deleteReferenceListColumn"], {"id": id}, customer_slug=customer_slug)
 
         # deleteReferenceListRow (mutation) — GraphQL operation, tool name "delete_reference_list_row"
-        @mcp.tool(name="delete_reference_list_row", description="Reference Lists \u00b7 mutation deleteReferenceListRow. Variables: id. Example variables: {\"id\":\"<ID HERE>\"}")
+        @mcp.tool(name="delete_reference_list_row", description="Reference Lists \u00b7 mutation deleteReferenceListRow. Variables: id. Example variables: {\"id\":\"<ID HERE>\"}", annotations={"readOnlyHint": False, "destructiveHint": True})
         async def delete_reference_list_row(
             id: Annotated[str, Field(description="GraphQL: ID!")],
             customer_slug: Annotated[str | None, Field(default=None, description="Override the x-reliaquest-customer (OpCo) header.")] = None,
@@ -151,7 +151,7 @@ def register(mcp: FastMCP, *, read_only: bool) -> None:
             return await execute_operation(_DOC["deleteReferenceListRow"], {"id": id}, customer_slug=customer_slug)
 
         # updateReferenceList (mutation) — GraphQL operation, tool name "update_reference_list"
-        @mcp.tool(name="update_reference_list", description="Reference Lists \u00b7 mutation updateReferenceList. Variables: after, columnSelector, filter, first, order, input. Example variables: {\"after\":\"T18w\",\"columnSelector\":{\"columns\":[\"<ID HERE>\"],\"linkedFields\":[\"\"]},\"filter\":{\"listConditions\":{\"caseInsensitive\":true,\"column\":\"<ID HERE>\",\"values\":[\"\"]},\"operator\":\"AND\",\"search\":\"\"},\"first\":10,\"order\":{\"direction\":\"ASC\",\"orderBy\":\"CREATED_AT\"},\"input\":{\"dataTagging\":true,\"descriptio...")
+        @mcp.tool(name="update_reference_list", description="Reference Lists \u00b7 mutation updateReferenceList. Variables: after, columnSelector, filter, first, order, input. Example variables: {\"after\":\"T18w\",\"columnSelector\":{\"columns\":[\"<ID HERE>\"],\"linkedFields\":[\"\"]},\"filter\":{\"listConditions\":{\"caseInsensitive\":true,\"column\":\"<ID HERE>\",\"values\":[\"\"]},\"operator\":\"AND\",\"search\":\"\"},\"first\":10,\"order\":{\"direction\":\"ASC\",\"orderBy\":\"CREATED_AT\"},\"input\":{\"dataTagging\":true,\"descriptio...", annotations={"readOnlyHint": False, "destructiveHint": True})
         async def update_reference_list(
             input: Annotated[Any, Field(description="GraphQL: UpdateReferenceListInput!")],
             after: Annotated[str | None, Field(default=None, description="GraphQL: String")] = None,
@@ -164,7 +164,7 @@ def register(mcp: FastMCP, *, read_only: bool) -> None:
             return await execute_operation(_DOC["updateReferenceList"], {"input": input, "after": after, "columnSelector": columnSelector, "filter": filter, "first": first, "order": order}, customer_slug=customer_slug)
 
         # updateReferenceListColumn (mutation) — GraphQL operation, tool name "update_reference_list_column"
-        @mcp.tool(name="update_reference_list_column", description="Reference Lists \u00b7 mutation updateReferenceListColumn. Variables: input. Example variables: {\"input\":{\"description\":\"\",\"id\":\"<ID HERE>\",\"linkedFields\":{\"add\":[\"\"],\"remove\":[\"\"],\"replace\":[\"\"]},\"name\":\"\"}}")
+        @mcp.tool(name="update_reference_list_column", description="Reference Lists \u00b7 mutation updateReferenceListColumn. Variables: input. Example variables: {\"input\":{\"description\":\"\",\"id\":\"<ID HERE>\",\"linkedFields\":{\"add\":[\"\"],\"remove\":[\"\"],\"replace\":[\"\"]},\"name\":\"\"}}", annotations={"readOnlyHint": False, "destructiveHint": True})
         async def update_reference_list_column(
             input: Annotated[Any, Field(description="GraphQL: UpdateReferenceListColumnInput!")],
             customer_slug: Annotated[str | None, Field(default=None, description="Override the x-reliaquest-customer (OpCo) header.")] = None,
@@ -172,7 +172,7 @@ def register(mcp: FastMCP, *, read_only: bool) -> None:
             return await execute_operation(_DOC["updateReferenceListColumn"], {"input": input}, customer_slug=customer_slug)
 
         # updateReferenceListRow (mutation) — GraphQL operation, tool name "update_reference_list_row"
-        @mcp.tool(name="update_reference_list_row", description="Reference Lists \u00b7 mutation updateReferenceListRow. Variables: input. Example variables: {\"input\":{\"id\":\"<ID HERE>\",\"values\":{\"column\":\"<ID HERE>\",\"value\":\"\"}}}")
+        @mcp.tool(name="update_reference_list_row", description="Reference Lists \u00b7 mutation updateReferenceListRow. Variables: input. Example variables: {\"input\":{\"id\":\"<ID HERE>\",\"values\":{\"column\":\"<ID HERE>\",\"value\":\"\"}}}", annotations={"readOnlyHint": False, "destructiveHint": True})
         async def update_reference_list_row(
             input: Annotated[Any, Field(description="GraphQL: UpdateReferenceListRowInput!")],
             customer_slug: Annotated[str | None, Field(default=None, description="Override the x-reliaquest-customer (OpCo) header.")] = None,

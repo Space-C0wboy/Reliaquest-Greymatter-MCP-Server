@@ -167,6 +167,16 @@ FIELD_EXCLUSIONS: dict[str, list[str]] = {
     "playbooks": ["supportedTechnologies"],
 }
 
+# Operations that exist to hand back a live credential. A tool result stays in the model's
+# transcript, so no tool is generated for them. createApiKey is dropped rather than trimmed: the key
+# is shown only once and a new one invalidates the old, so without `key` it would only lock the user out.
+CREDENTIAL_OPERATIONS = {"createApiKey", "generatePasswordLink"}
+
+# Credential fields cut from operations that are still useful without them.
+CREDENTIAL_FIELDS: dict[str, list[str]] = {
+    "apiKeys": ["key"],
+}
+
 # Per-field human-readable fragment used when _emit_tool appends the "this field was
 # omitted as a workaround" note to a tool's description. Keyed by the same field names as
 # FIELD_EXCLUSIONS; the value is how that field should read in prose (backtick-quoted).
@@ -521,7 +531,7 @@ def _collect(collection: dict) -> dict[str, list[dict]]:
         deterministically (see below).
 
     The per-operation pipeline (order matters!):
-      1. Strip excluded fields (FIELD_EXCLUSIONS) from the document — must run first so the
+      1. Strip excluded fields (FIELD_EXCLUSIONS, CREDENTIAL_FIELDS) from the document — must run first so the
          later prune can see which variables the removed fields left behind.
       2. For mutations, trim the heavy response selection (MUTATION_RESPONSE_TRIMS).
       3. Prune now-unused variable declarations left over from steps 1-2.
@@ -542,8 +552,10 @@ def _collect(collection: dict) -> dict[str, list[dict]]:
         kind, op_name, sig = parse_operation(query)
         if not op_name:
             continue  # anonymous/unparseable operation -> can't name a tool, skip it
+        if op_name in CREDENTIAL_OPERATIONS:
+            continue
         # --- per-operation transform pipeline (see docstring for why this order) ---
-        for _excl in FIELD_EXCLUSIONS.get(op_name, []):
+        for _excl in FIELD_EXCLUSIONS.get(op_name, []) + CREDENTIAL_FIELDS.get(op_name, []):
             query = _strip_field_selection(query, _excl)
         if kind == "mutation" and op_name in MUTATION_RESPONSE_TRIMS:
             query = _set_mutation_selection(query, op_name, MUTATION_RESPONSE_TRIMS[op_name])
@@ -702,6 +714,13 @@ def _emit_tool(op: dict) -> str:
     # Mutations live inside the `if not read_only:` block, so they need one extra indent level.
     indent = "    " if op["kind"] == "mutation" else ""
 
+    # Every mutation is marked destructive: from the document alone we cannot tell a harmless one.
+    hints = (
+        '{"readOnlyHint": False, "destructiveHint": True}'
+        if op["kind"] == "mutation"
+        else '{"readOnlyHint": True}'
+    )
+
     # Teaching comment emitted just above the tool, at the tool's own indent, naming the
     # GraphQL operation, its kind, and the resulting MCP tool name.
     op_comment = (
@@ -709,7 +728,7 @@ def _emit_tool(op: dict) -> str:
     )
 
     body = f"""{op_comment}
-{indent}    @mcp.tool(name={json.dumps(name)}, description={json.dumps(desc)})
+{indent}    @mcp.tool(name={json.dumps(name)}, description={json.dumps(desc)}, annotations={hints})
 {indent}    async def {name}(
 {chr(10).join((indent + p) for p in params)}
 {indent}    ) -> Any:
