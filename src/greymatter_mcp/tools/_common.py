@@ -25,22 +25,21 @@ from ..client import get_client
 # ends at LF *or* a lone CR (GraphQL spec, LineTerminator). graphql-java before v14 also ended one at
 # U+2028 and U+2029, so a comment holding either is left unmatched and the document is refused.
 # Strings are as strict: an old lexer drops what it cannot read and carries on, so the text of a
-# string it rejects can run as code. That is also why the newer \u{...} escape is refused.
+# string it rejects can run as code. That is also why the newer \u{...} escape is refused, and every
+# block string: servers disagree about where one ends.
 _GRAPHQL_TOKEN = re.compile(
-    r'''
+    r"""
       (?P<skip> [ \t\r\n,\ufeff]+
               | \#[^\r\n\u2028\u2029]*
-              # block string; \""" is its only escape
-              | """(?:\\"""|(?!\\?""")[^\x00-\x08\x0b\x0c\x0e-\x1f])*"""
-              # ordinary string: one line, and only the escapes every server knows
+              # string: one line, not a block string, and only the escapes every server knows
               | "(?!"")(?:\\(?:["\\/bfnrt]|u[0-9A-Fa-f]{4})
                        |[^"\\\x00-\x08\x0a-\x1f\u2028\u2029])*"
               | [0-9.+\-!$&:=@|]+ )
     | (?P<open> [({\[] )
     | (?P<close> [)}\]] )
     | (?P<name> [A-Za-z_][A-Za-z0-9_]* )
-    ''',
-    re.VERBOSE | re.DOTALL,
+    """,
+    re.VERBOSE,
 )
 
 
@@ -49,8 +48,8 @@ def is_mutation_document(query: str) -> bool:
 
     Used for two decisions that must both fail closed: read-only mode refuses the document, and
     ``execute_operation`` never retries it (a mutation is not idempotent). So a document that does
-    not tokenise, has unbalanced brackets, or holds an unknown kind of definition counts as a
-    mutation too. Every definition is checked, because fragments may precede the operation.
+    not tokenise, has unbalanced brackets, or holds a block string or an unknown kind of definition
+    counts as a mutation too. Every definition is checked, because fragments may precede the operation.
 
     The OpenCTI-MCP-Server repo carries a copy of this scanner (``opencti_mcp/client.py``): fix both.
 

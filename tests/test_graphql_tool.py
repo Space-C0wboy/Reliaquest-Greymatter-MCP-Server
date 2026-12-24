@@ -64,8 +64,9 @@ def test_mutation_keyword_inside_string_is_not_a_mutation():
     assert is_mutation_document('query { search(q: "mutation") { id } }') is False
 
 
-def test_block_string_with_braces_and_keyword_is_not_a_mutation():
-    assert is_mutation_document('query { f(note: """ } mutation { """) { id } }') is False
+def test_block_string_counts_as_a_possible_mutation():
+    # Servers disagree about where one ends, so what follows it cannot be classified.
+    assert is_mutation_document('query { f(note: """x""") { id } }') is True
 
 
 def test_real_mutation_with_string_containing_brace_still_detected():

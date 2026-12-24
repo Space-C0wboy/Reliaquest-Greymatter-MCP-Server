@@ -7,7 +7,8 @@
   behind strings containing `#`, was not recognised and was sent (and retried on a gateway error). The document is now
   tokenised in one pass, and one that cannot be parsed is refused in read-only mode and never retried.
   The same goes for a comment containing U+2028 or U+2029, which some older GraphQL servers treat as a line end,
-  and for a string with an invalid escape, a `\u{...}` escape or a raw control character.
+  and for a string with an invalid escape, a `\u{...}` escape or a raw control character. Read-only mode also refuses
+  block strings (`"""`), because servers disagree about where one ends: use a variable or an ordinary string.
 - `graphql_query` replaces API keys, password links and the values of other secret-named fields with `[redacted]`.
   That includes name/value pairs such as `{name: "Authorization", value: ...}`. The README lists what it misses.
 - If the server or a proxy repeats `GREYMATTER_API_KEY` in a reply, it is replaced with `[redacted]` in results and errors.

@@ -40,7 +40,7 @@ def register(mcp: FastMCP, *, read_only: bool) -> None:
             "Run an arbitrary GraphQL document against the GreyMatter API. Use this "
             "for operations not covered by a dedicated tool. Provide the full query/"
             "mutation string and an optional variables object. When the server is in "
-            "read-only mode, mutation documents are rejected. Values are "
+            "read-only mode, mutations and block strings (triple quotes) are rejected. Values are "
             "replaced with [redacted] when their field name, or the name/key beside them, looks "
             "like a secret (password, token, API key). Secrets inside other text are not detected."
         ),
@@ -77,7 +77,8 @@ def register(mcp: FastMCP, *, read_only: bool) -> None:
         if read_only and is_mutation_document(query):
             raise ValueError(
                 "Server is in read-only mode (GREYMATTER_READ_ONLY); mutations, and documents "
-                "that cannot be parsed, are refused."
+                "that cannot be parsed, are refused. So are block strings (triple quotes): pass the "
+                "text as a variable or in an ordinary string."
             )
         # Delegate to the shared executor, which normalizes variables and runs the
         # document via the shared client.

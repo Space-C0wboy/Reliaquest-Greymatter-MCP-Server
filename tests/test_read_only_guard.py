@@ -9,18 +9,11 @@ from greymatter_mcp import config
 from greymatter_mcp.client import shutdown_client
 from greymatter_mcp.server import build_server
 
-BLOCK = '"""'
 # Each one is a single-operation document a GraphQL server would run as a mutation.
 MUTATIONS = {
     "plain": "mutation { a }",
     "comment ended by a lone CR": "#\rmutation { a }",
     "hash inside strings": 'fragment F on Q { x(q: "#a") }\nmutation { a(q: "#b") { ...F }\n}',
-    "hash inside block strings": (
-        f"fragment F on Q {{ x(q: {BLOCK}#a{BLOCK}) }}\nmutation {{ a(q: {BLOCK}#b{BLOCK}) }}"
-    ),
-    "escaped block quote": (
-        f"fragment F on Q {{ x(q: {BLOCK}\\{BLOCK} {{ {BLOCK}) }}\nmutation {{ a }}"
-    ),
     "escaped quote": 'fragment F on Q { x(q: "\\" { ") }\nmutation { a }',
     "leading BOM": "\ufeffmutation { a }",
     "leading comma": ",mutation { a }",
@@ -30,13 +23,14 @@ MUTATIONS = {
     "U+2028 in a string": '{ a(q: "\u2028") }',
     "U+2029 in a string": '{ a(q: "\u2029") }',
     "control character in a string": '{ a(q: "\x01") }',
-    "control character in a block string": f"{{ a(q: {BLOCK}\x01{BLOCK}) }}",
     "comment ended by U+2028": "#x\u2028mutation { a }",
     "comment ended by U+2029": "#x\u2029mutation { a }",
 }
 UNSCANNABLE = {
     "unterminated string": '{ a(q: "x) }',
-    "unterminated block string": f"{{ a(q: {BLOCK}x) }}",
+    "block string": '{ a(q: """x""") }',
+    "empty block string": '{ a(q: """""") }',
+    "unterminated block string": '{ a(q: """x) }',
     "unbalanced braces": "{ a } }",
     "illegal character": "{ a ; b }",
     "closing before opening": "{ a } } {",
@@ -50,11 +44,12 @@ QUERIES = {
     "leading BOM": "\ufeff{ a }",
     "every valid escape": r'{ a(q: "\" \\ \/ \b \f \n \r \t \u00e9 \uD83D\uDE00") }',
     "tab and non-ASCII in a string": '{ a(q: "\t\u00e9\U0001f600") }',
-    "backslashes and line breaks in a block string": f"{{ a(q: {BLOCK}\\q\t\r\n\u2028{BLOCK}) }}",
+    "empty strings": '{ a(q: "", r: ["" "x"]) }',
+    "triple quotes in a comment": '# """\n{ a }',
     "leading comma": ",{ a }",
     "operation named mutation": "query mutation { a }",
     "commented-out mutation": "# mutation { a }\nquery { a }",
-    "keyword in a block string": f"query {{ a(q: {BLOCK}\n}} mutation {{\n{BLOCK}) }}",
+    "keyword in a string": 'query { a(q: "} mutation {") }',
     "object default value": "query Q($f: F = {a: [1, -2.5e3]}) @d(x: {y: $f}) { a(f: $f) { ...F } }",
 }
 
@@ -93,6 +88,11 @@ async def test_read_only_still_sends_queries(call, httpx_mock, query):
 
 
 @pytest.mark.parametrize("query", [*MUTATIONS.values(), *UNSCANNABLE.values()])
+async def test_refusal_says_what_to_do_about_a_block_string(call):
+    result = await call(UNSCANNABLE["block string"])
+    assert "text as a variable" in result.content[0].text
+
+
 async def test_possible_mutation_is_sent_once_on_a_gateway_error(
     call, httpx_mock, monkeypatch, query
 ):

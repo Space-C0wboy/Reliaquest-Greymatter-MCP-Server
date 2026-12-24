@@ -167,7 +167,8 @@ Set `GREYMATTER_READ_ONLY=true` to run the server safely against production. In 
 
 - **No mutation tools are registered** — only the 56 query tools are exposed.
 - **The `graphql_query` escape hatch rejects mutations**, so it can only run read
-  operations. A document it cannot parse is refused too.
+  operations. A document it cannot parse is refused too, and so is one with a block string (`"""`): pass the text
+  as a variable or in an ordinary string.
 - **`graphql_query` redacts secrets in either mode**: API keys, password links and other secret-named fields come
   back as `[redacted]`. See [Known limitations](#known-limitations) for what it misses.
 
