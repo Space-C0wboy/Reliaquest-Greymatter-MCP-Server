@@ -95,7 +95,8 @@ registered.
 - **`graphql_query` escape hatch** runs an arbitrary GraphQL document for anything without
   a dedicated tool. In read-only mode it rejects mutations.
 - **No dedicated tool returns a live credential.** There is no `create_api_key` or `generate_password_link`
-  (create keys in the portal, use `send_forgot_password` for resets), and `api_keys` omits `key`.
+  (create keys in the portal, use `send_forgot_password` for resets), and `api_keys` omits `key`. `graphql_query`
+  refuses `createApiKey` and `generatePasswordLink` too: it would hide the result, and a new key ends the old one.
 - **`customer_slug` on every tool** overrides the `x-reliaquest-customer` (OpCo) header for
   that single call — see [Multi-OpCo](#multi-opco-header-slug).
 - **`rate_limit`** reports your remaining API budget (the API allows 5000 points/hour per

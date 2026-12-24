@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Fixed
+- `graphql_query` refuses `createApiKey` and `generatePasswordLink` before sending anything. In 0.2.0 it ran them and hid
+  the result, so a new API key ended the old one and could not be read. Create keys in the portal.
+
 ## [0.2.0] - 2026-12-24
 
 ### Security

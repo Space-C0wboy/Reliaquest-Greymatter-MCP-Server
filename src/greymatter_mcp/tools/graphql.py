@@ -10,6 +10,7 @@ reject mutations submitted through this back door.
 
 from __future__ import annotations
 
+import re
 from typing import Annotated, Any
 
 from fastmcp import FastMCP
@@ -23,6 +24,10 @@ from ..redact import redact
 from ._common import execute_operation, is_mutation_document
 
 __all__ = ["is_mutation_document", "register"]
+
+# The generator's CREDENTIAL_OPERATIONS: redaction hides the credential they create, and a new API key
+# ends the old one, so running them would only lock the user out. Matches inside strings too.
+_CREDENTIAL_OPERATION = re.compile(r"\b(?:createApiKey|generatePasswordLink)\b")
 
 
 def register(mcp: FastMCP, *, read_only: bool) -> None:
@@ -40,7 +45,9 @@ def register(mcp: FastMCP, *, read_only: bool) -> None:
             "Run an arbitrary GraphQL document against the GreyMatter API. Use this "
             "for operations not covered by a dedicated tool. Provide the full query/"
             "mutation string and an optional variables object. When the server is in "
-            "read-only mode, mutations and block strings (triple quotes) are rejected. Values are "
+            "read-only mode, mutations and block strings (triple quotes) are rejected. "
+            "createApiKey and generatePasswordLink are always rejected: create API keys in the "
+            "GreyMatter portal, and use send_forgot_password for password resets. Values are "
             "replaced with [redacted] when their field name, or the name/key beside them, looks "
             "like a secret (password, token, API key). Secrets inside other text are not detected."
         ),
@@ -70,7 +77,8 @@ def register(mcp: FastMCP, *, read_only: bool) -> None:
 
         Raises:
             ValueError: if the server is read-only and ``query`` is detected as a
-                mutation — checked here, before any request is sent.
+                mutation, or if ``query`` is a mutation that names an operation whose
+                only result is a credential — checked here, before any request is sent.
         """
         # Enforce the read-only safety switch for the escape hatch. The detection
         # is intentionally conservative (see is_mutation_document).
@@ -79,6 +87,13 @@ def register(mcp: FastMCP, *, read_only: bool) -> None:
                 "Server is in read-only mode (GREYMATTER_READ_ONLY); mutations, and documents "
                 "that cannot be parsed, are refused. So are block strings (triple quotes): pass the "
                 "text as a variable or in an ordinary string."
+            )
+        if is_mutation_document(query) and _CREDENTIAL_OPERATION.search(query):
+            raise ValueError(
+                "Not sent: createApiKey and generatePasswordLink return a credential that this tool "
+                "hides, and a new API key invalidates the old one. Create API keys in the GreyMatter "
+                "portal (Settings > API Key Management); use send_forgot_password for a password reset. "
+                "If the name is only part of a text, pass that text as a variable."
             )
         # Delegate to the shared executor, which normalizes variables and runs the
         # document via the shared client.
