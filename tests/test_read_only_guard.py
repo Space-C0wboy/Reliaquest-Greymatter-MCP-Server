@@ -209,6 +209,9 @@ async def test_secret_named_values_are_redacted(call, httpx_mock, name):
         "LDAP bind account password",
         "PhishER API Key",
         "Exposure Management API Key",
+        "Phishing Simulator API Key",
+        "LeakCheck API key",
+        "Weakpass token",
         "API Key:",
     ],
 )
