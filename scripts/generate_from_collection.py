@@ -108,6 +108,33 @@ def drop_nested_roles_order(query: str) -> str:
     return _ROLES_CALL.sub(fix, query)
 
 
+# The collection selects only `edges { cursor }` on these connections, so the caller got opaque
+# cursors and no data. Operation name -> connection field -> the `node` selection to add. Every
+# selection uses fields the collection itself requests on the same type elsewhere (e.g. comments:
+# addIncidentComment; rows: createReferenceListRow; members: the root list queries). One unknown
+# field fails the whole query, so connections whose node fields the collection never shows
+# (task comments, and the activity logs) stay as they are until checked with scripts/introspect.py.
+_NAMED = "{ id name }"
+_USER = "{ id email fullName }"
+NODE_SELECTIONS: dict[str, dict[str, str]] = {
+    "incident": {"comments": "{ createdAt text type }"},
+    "referenceList": {"rows": "{ id values { value } }"},
+    "accessGroup": {"pods": _NAMED, "roles": _NAMED, "users": _USER},
+    "pod": {"accessGroups": _NAMED, "customers": _NAMED, "users": _USER},
+    "role": {"accessGroups": _NAMED, "users": _USER},
+    "user": {"accessGroups": _NAMED, "pods": _NAMED, "roles": _NAMED},
+    "accessControlPolicy": {"accessGroups": _NAMED, "users": _USER},
+}
+
+
+def add_node_selections(query: str, op_name: str) -> str:
+    """Add the ``NODE_SELECTIONS`` of `op_name` to its connections that select only ``cursor``."""
+    for field, selection in NODE_SELECTIONS.get(op_name, {}).items():
+        bare = rf"(?<![A-Za-z0-9_$]){field}\s*(?:\([^)]*\)\s*)?\{{\s*edges\s*\{{\s*cursor(?=\s*\}})"
+        query = re.sub(bare, lambda m, s=selection: f"{m.group(0)} node {s}", query)
+    return query
+
+
 # Richer, hand-curated descriptions for high-traffic SOC operations. Keyed by GraphQL
 # operation name. The default tool description is just "<folder> · <kind> <op>"; for the
 # operations an analyst reaches for most (incidents, cases, tasks, ...) that is too terse,
@@ -124,7 +151,7 @@ OVERRIDES: dict[str, str] = {
     "closeIncident": "Resolve or cancel an incident. request: CloseIncidentRequest { incidentId, state (RESOLVED or CANCELLED), closeCode, closeNote }. Incident close codes: CUSTOMER_ANOMALOUS_SAFE, CUSTOMER_FALSE_POSITIVE, CUSTOMER_TRUE_POSITIVE, FALSE_POSITIVE_CREATE_TUNING_TICKET, CUSTOMER_SECURITY_CONTROL_TESTING, CUSTOMER_CANCELLED.",
     "updateIncidentState": "Change an incident's state (e.g. send back to ReliaQuest). input: UpdateIncidentStateInput { incidentId, state (e.g. PENDING_RQ, PENDING_CUSTOMER), comment }.",
     "tasks": "List tasks (non-security / engineering items) with filtering and ordering. Relay-paginated.",
-    "task": "Fetch a single task by id, including comments.",
+    "task": "Fetch a single task by id. Comment text is not included, only the number of comments (comments.totalCount).",
     "assignTask": "Assign a task to a GreyMatter user. input: AssignTaskInput { taskId, assigneeId }.",
     "addTaskComment": "Add a comment to a task. input: TaskCommentInput { taskId, comment }.",
     "resolveTask": "Resolve a task. input: ResolveTaskInput { taskId, closeCode (CANCELLED, DUPLICATE, or RESOLVED), closeNote }.",
@@ -535,7 +562,8 @@ def _collect(collection: dict) -> dict[str, list[dict]]:
          later prune can see which variables the removed fields left behind.
       2. For mutations, trim the heavy response selection (MUTATION_RESPONSE_TRIMS).
       3. Prune now-unused variable declarations left over from steps 1-2.
-      4. Re-parse the (now-edited) document so `sig` reflects the pruned signature — the
+      4. Add the missing `node` selections (NODE_SELECTIONS).
+      5. Re-parse the (now-edited) document so `sig` reflects the pruned signature — the
          emitted tool parameters are derived from this final `sig`, not the original.
 
     Determinism: operations within a module are sorted queries-before-mutations and then by
@@ -560,6 +588,7 @@ def _collect(collection: dict) -> dict[str, list[dict]]:
         if kind == "mutation" and op_name in MUTATION_RESPONSE_TRIMS:
             query = _set_mutation_selection(query, op_name, MUTATION_RESPONSE_TRIMS[op_name])
         query = _prune_unused_variables(query)
+        query = add_node_selections(query, op_name)
         kind, op_name, sig = parse_operation(query)  # re-parse: sig now reflects pruning
         example = gql.get("variables") or ""  # Postman's example variables JSON
         mod = module_name(folder)

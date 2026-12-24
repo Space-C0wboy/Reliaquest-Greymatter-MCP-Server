@@ -82,7 +82,8 @@ registered.
   Relay-paginated — pass `first`/`after` and read `edges`, `pageInfo`, and `totalCount`.
   Most accept a domain filter and order input (e.g. `incidentFilter`, `incidentOrder`).
 - **Single-item queries** (`incident`, `task`, `case`, `user`, …) take a `by` argument
-  (e.g. an id or ticket number) to fetch one record with its full detail and comments.
+  (e.g. an id or ticket number) to fetch one record with its full detail. `incident` and `case`
+  include the comment text; `task` returns only the number of comments.
 - **Incident workflow** mutations cover the GreyMatter Investigate lifecycle:
   `acknowledge_incident`, `assign_incident`, `add_incident_comment`,
   `update_incident_state`, and `close_incident`. Incident close codes include

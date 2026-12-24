@@ -5,6 +5,9 @@
 ### Fixed
 - `graphql_query` refuses `createApiKey` and `generatePasswordLink` before sending anything. In 0.2.0 it ran them and hid
   the result, so a new API key ended the old one and could not be read. Create keys in the portal.
+- `incident` returns the text of its comments and `reference_list` the values of its rows. `access_group`, `pod`, `role`,
+  `user` and `access_control_policy` return their members. All of them returned only cursors before. `task` still
+  returns only the number of comments, and its description now says so.
 
 ## [0.2.0] - 2026-12-24
 

@@ -264,6 +264,19 @@ def test_drop_nested_roles_order_handles_order_first_and_alone():
     assert "order:" not in out
 
 
+def test_add_node_selections_fills_only_bare_connections():
+    gen = _load_generator()
+    q = (
+        "query incident($first: Int) { incident { comments (first: $first) { edges {\n cursor\n } }"
+        " activity { edges { cursor } } } }"
+    )
+    out = gen.add_node_selections(q, "incident")
+    assert "cursor node { createdAt text type }\n }" in out
+    assert "activity { edges { cursor } }" in out
+    assert gen.add_node_selections(out, "incident") == out
+    assert gen.add_node_selections(q, "task") == q
+
+
 def test_generated_hints_follow_the_operation_kind(tmp_path):
     items = [
         {"name": "r", "request": {"body": {"mode": "graphql", "graphql": {"query": q}}}}

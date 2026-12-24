@@ -30,6 +30,33 @@ def test_no_order_parameter_described_as_a_filter_type():
         assert match is None, f"{module.__name__}: {match.group(0)}"
 
 
+# Connections still selecting only `cursor`. The first group's node fields are not known: check them
+# against the live schema (scripts/introspect.py) before adding them to the generator's
+# NODE_SELECTIONS. The second group is detail about people and searches inside a larger record.
+_KNOWN_CURSOR_ONLY = {
+    ("task", "comments"),
+    ("task", "activity"),
+    ("incident", "activity"),
+    ("integration", "activity"),
+    ("discoverTask", "activity"),
+    ("incident", "queryBatches"),
+    ("incident", "searchHistory"),
+    *((op, f) for op in ("case", "discoverTask") for f in ("accessGroups", "pods", "roles")),
+    *((op, f) for op in ("case", "discoverTask") for f in ("accessControlPolicies", "users")),
+}
+
+
+def test_connections_return_more_than_cursors():
+    bare = re.compile(r"(\w+)\s*(?:\([^)]*\)\s*)?\{\s*edges\s*\{\s*cursor\s*\}")
+    found = {
+        (op_name, field)
+        for module in GENERATED_MODULES
+        for op_name, document in module._DOC.items()
+        for field in bare.findall(document)
+    }
+    assert found == _KNOWN_CURSOR_ONLY
+
+
 def _nested_roles_args(document):
     # (args, brace depth) for every roles(...) selection; depth 1 is the operation's root field.
     for m in re.finditer(r"(?<![A-Za-z0-9_$])roles\s*\(([^)]*)\)", document):
