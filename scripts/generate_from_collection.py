@@ -157,7 +157,7 @@ OVERRIDES: dict[str, str] = {
     "resolveTask": "Resolve a task. input: ResolveTaskInput { taskId, closeCode (CANCELLED, DUPLICATE, or RESOLVED), closeNote }.",
     "detectionRules": "List deployed detection rules across GreyMatter integrations (includes MITRE ATT&CK mapping where available).",
     "runPlaybook": "Execute a predefined playbook (Respond capability) with the given inputs.",
-    "rateLimit": "Return current GreyMatter API rate-limit usage (limit is 5000 points/hour per company account).",
+    "rateLimit": "Return `cost` from the GreyMatter API's rateLimit query, the only field requested. This is not the remaining budget, and the vendor does not say what period it covers (limit is 5000 points/hour per company account).",
     "cases": "List cases (with nested activity/children/comments connections). The OUTER list page size is `first3` (set it to bound results, e.g. first3=25); `first`/`first1`/`first2` page the nested connections.",
     "createCase": "Create a case. NOTE: `state` is effectively REQUIRED despite being schema-optional — omitting it makes the GreyMatter API return success=false with no error. Always pass `state` (e.g. NEW). `type` is required (GENERAL, DISCOVER_EXPOSURE, TEAMMATE); `severity` optional (INFORMATIONAL..CRITICAL).",
 }

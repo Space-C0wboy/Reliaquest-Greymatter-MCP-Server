@@ -98,3 +98,10 @@ async def test_every_hint_matches_the_document_the_tool_sends(monkeypatch, httpx
     await shutdown_client()
     assert wrong == []
     assert writes > 50
+
+
+async def test_rate_limit_is_not_described_as_the_remaining_budget():
+    server = build_server()
+    tools = {t.name: t.description for t in await server.list_tools()}
+    assert "not the remaining budget" in tools["rate_limit"]
+    assert "not the remaining API budget" in server.instructions

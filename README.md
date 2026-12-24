@@ -100,8 +100,8 @@ registered.
   refuses `createApiKey` and `generatePasswordLink` too: it would hide the result, and a new key ends the old one.
 - **`customer_slug` on every tool** overrides the `x-reliaquest-customer` (OpCo) header for
   that single call — see [Multi-OpCo](#multi-opco-header-slug).
-- **`rate_limit`** reports your remaining API budget (the API allows 5000 points/hour per
-  company account; each returned node counts as one point).
+- **`rate_limit`** returns the API's `cost` number, not your remaining budget
+  (see [Rate limits](#rate-limits)).
 
 See [`docs/ENDPOINTS.md`](docs/ENDPOINTS.md) for the full tool ↔ GraphQL-operation mapping.
 
@@ -237,7 +237,8 @@ GreyMatter accounts that manage multiple operating companies (OpCos) use the
 
 The GreyMatter API enforces a limit of **5000 points/hour per company account**. Each node
 entity returned counts as **1 point**, so large paginated queries consume points quickly.
-Use the **`rate_limit`** tool to check your current usage.
+The **`rate_limit`** tool returns only the API's `cost` number. It is not the remaining budget, and the vendor's
+collection does not say whether it covers one query or the hour.
 
 ## Known limitations
 
@@ -277,7 +278,6 @@ It prevents accidents. What the API key is allowed to do is the real limit, so g
 - *"What detection rules are deployed, and which map to MITRE techniques?"* →
   `detection_rules`.
 - *"List the 25 most recent open cases."* → `cases` (set `first3: 25`).
-- *"How much of my API rate-limit budget is left?"* → `rate_limit`.
 
 ## How tools are generated
 

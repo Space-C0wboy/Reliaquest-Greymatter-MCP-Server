@@ -11,6 +11,8 @@
 - A write that may have run although its reply was lost or incomplete (timeout, 5xx, unreadable reply, GraphQL error with
   `data`) now says so in its error, so it is checked before it is repeated. A network error names its type (a timeout
   had no text), and a GraphQL error shows the partial `data` that came with it, for queries too.
+- The server instructions, the README and the description of `rate_limit` no longer say it shows the remaining budget or
+  current usage. It returns only `cost`, whose meaning the vendor's collection does not give.
 
 ## [0.2.0] - 2026-12-24
 
