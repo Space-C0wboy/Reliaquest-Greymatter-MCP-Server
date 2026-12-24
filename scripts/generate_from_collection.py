@@ -61,8 +61,11 @@ _SCALAR_ANNOT = {
 # parameter's "GraphQL: <Type>" description come out corrected. Currently:
 # order-by variables mistyped as RoleFilter must be RoleOrder to pass server-side
 # variable-usage validation (the roles(order:) argument expects RoleOrder).
+# Not a typo, but the same edit: deleteApiKeys must name its user, because the vendor does not say
+# whose keys go without one (see _BULK_TARGETS in tools/_common.py).
 _TYPE_CORRECTIONS = [
     (re.compile(r"(\$order\d*)\s*:\s*RoleFilter\b"), r"\1: RoleOrder"),
+    (re.compile(r"(mutation\s+deleteApiKeys\s*\(\s*\$user\s*:\s*ID)\b(?!\s*!)"), r"\1!"),
 ]
 
 

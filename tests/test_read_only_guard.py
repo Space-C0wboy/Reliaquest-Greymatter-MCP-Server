@@ -155,7 +155,7 @@ async def test_raw_query_results_are_redacted(call, httpx_mock, query, data, exp
         ("mutation { k: createApiKey { apiKey { k: key } } }", False),
         ("fragment F on Mutation { createApiKey { success } } mutation { ...F }", False),
         ('mutation { a(t: """x""") createApiKey { success } }', False),
-        ("mutation { deleteApiKeys { success } }", True),
+        ('mutation { deleteApiKeyById(id: "1") { success } }', True),
         ('{ __type(name: "createApiKey") { name } }', True),
     ],
 )

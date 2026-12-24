@@ -264,6 +264,15 @@ def test_drop_nested_roles_order_handles_order_first_and_alone():
     assert "order:" not in out
 
 
+def test_delete_api_keys_must_name_a_user():
+    fix = _load_generator().apply_type_corrections
+    fixed = "mutation deleteApiKeys ($user: ID!) { deleteApiKeys (user: $user) { success } }"
+    assert fix(fixed.replace("ID!", "ID")) == fixed
+    assert fix(fixed) == fixed
+    by_id = "mutation deleteApiKeyById ($id: ID!, $user: ID) { a }"
+    assert fix(by_id) == by_id
+
+
 def test_add_node_selections_fills_only_bare_connections():
     gen = _load_generator()
     q = (

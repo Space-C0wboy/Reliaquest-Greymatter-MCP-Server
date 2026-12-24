@@ -98,6 +98,8 @@ registered.
 - **No dedicated tool returns a live credential.** There is no `create_api_key` or `generate_password_link`
   (create keys in the portal, use `send_forgot_password` for resets), and `api_keys` omits `key`. `graphql_query`
   refuses `createApiKey` and `generatePasswordLink` too: it would hide the result, and a new key ends the old one.
+- **Bulk writes need a target.** The DRP alert tools that take a `filter` refuse an empty one, and `delete_api_keys` requires
+  `user`. `graphql_query` checks the same operations: pass their `input` or `user` in the variables, not inline.
 - **`customer_slug` on every tool** overrides the `x-reliaquest-customer` (OpCo) header for
   that single call — see [Multi-OpCo](#multi-opco-header-slug).
 - **`rate_limit`** returns the API's `cost` number, not your remaining budget

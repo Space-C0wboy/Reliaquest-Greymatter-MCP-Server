@@ -15,6 +15,10 @@
   current usage. It returns only `cost`, whose meaning the vendor's collection does not give.
 - The README and the missing-key error no longer send users of an installed server to a `.env` file, which works only in
   a source checkout. The server now logs a warning at startup when write tools are enabled.
+- Bulk writes no longer go out without a target, because the vendor does not say whether an empty filter means "all".
+  `assign_drp_alerts`, `unassign_drp_alerts`, `watch_drp_alerts`, `un_watch_drp_alerts`, `bulk_update_drp_alert_state` and
+  `bulk_add_drp_alert_comment` refuse a missing or blank filter, and `delete_api_keys` now requires `user`.
+  `graphql_query` applies the same check, so for these operations it needs the target in its variables, not inline.
 
 ## [0.2.0] - 2026-12-24
 
