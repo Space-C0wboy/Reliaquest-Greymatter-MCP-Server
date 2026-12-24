@@ -30,7 +30,7 @@ _API_KEY_OBJECT = re.compile(r"api[\W_]?key", re.IGNORECASE)
 # "API key" labels a secret; "Leaked credentials" is an alert title, and its value is data.
 # Whole words that say what happened to it: "Phishing Simulator API key" is a product's key.
 _INCIDENT = re.compile(
-    r"\b(?:leaked|stolen|exposed|compromised|breached|reused|weak|expired|phished"
+    r"\b(?:leaked|stolen|exposed|compromised|breached|reused|weak|expired"
     r"|suspicious|anomalous|unsecured|invalid)\b",
     re.IGNORECASE,
 )

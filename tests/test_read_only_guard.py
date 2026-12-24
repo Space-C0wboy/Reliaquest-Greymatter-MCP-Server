@@ -212,6 +212,7 @@ async def test_secret_named_values_are_redacted(call, httpx_mock, name):
         "Phishing Simulator API Key",
         "LeakCheck API key",
         "Weakpass token",
+        "Phished.io API Key",
         "API Key:",
     ],
 )
