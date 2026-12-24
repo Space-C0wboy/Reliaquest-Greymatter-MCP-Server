@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-24
+
 ### Security
 - Read-only mode could be bypassed through `graphql_query`: a mutation placed after a comment ended by a lone CR, or
   behind strings containing `#`, was not recognised and was sent (and retried on a gateway error). The document is now
