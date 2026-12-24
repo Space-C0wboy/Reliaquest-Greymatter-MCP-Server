@@ -181,6 +181,16 @@ class GreyMatterClient:
         slug = customer_slug or self._config.customer_slug
         return {"x-reliaquest-customer": slug} if slug else {}
 
+    def _hide_key(self, value: Any) -> Any:
+        """Blank our own key in decoded text or JSON, in case the server or a proxy repeats it."""
+        if isinstance(value, str):
+            return value.replace(self._config.api_key, "[redacted]")
+        if isinstance(value, list):
+            return [self._hide_key(v) for v in value]
+        if isinstance(value, dict):
+            return {self._hide_key(k): self._hide_key(v) for k, v in value.items()}
+        return value
+
     async def execute(
         self,
         query: str,
@@ -264,18 +274,13 @@ class GreyMatterClient:
                 # non-idempotent mutation) — give up with status 0 ("no HTTP
                 # response"); otherwise schedule a jittered retry.
                 # The text can quote a malformed reply, and so our key if the server repeats it.
-                reason = str(e).replace(self._config.api_key, "[redacted]")
+                reason = self._hide_key(str(e))
                 if not retryable or attempt == _MAX_RETRIES - 1:
                     # from None: a chained traceback would log the original text
                     raise GreyMatterAPIError(0, f"Network error: {reason}") from None
                 logger.warning("Network error on attempt %d: %s", attempt + 1, reason)
                 next_backoff = random.uniform(0, 2**attempt)
                 continue
-
-            # Blank our own key before anything reads the reply, in case the server repeats it.
-            response._content = response.content.replace(
-                self._config.api_key.encode(), b"[redacted]"
-            )
 
             # Retryable status AND retries are allowed AND we still have attempts
             # left: prefer the server's Retry-After (capped) over our own jittered
@@ -302,9 +307,9 @@ class GreyMatterClient:
             if response.status_code >= 400:
                 try:
                     # The message below can be the whole body, which may echo the request.
-                    body: Any = redact(response.json())
+                    body: Any = redact(self._hide_key(response.json()))
                 except ValueError:
-                    body = response.text
+                    body = self._hide_key(response.text)
                 message = (
                     body.get("message") or body.get("error") or str(body)
                     if isinstance(body, dict)
@@ -317,10 +322,12 @@ class GreyMatterClient:
             # HTTP succeeded — but a GraphQL response is only as good as its
             # body, so decode it. A 200 with a non-JSON body is itself an error.
             try:
-                parsed = response.json()
+                parsed = self._hide_key(response.json())
             except ValueError as e:
                 raise GreyMatterAPIError(
-                    response.status_code, f"Non-JSON response: {e}", response.text
+                    response.status_code,
+                    f"Non-JSON response: {e}",
+                    self._hide_key(response.text),
                 ) from e
 
             # The GraphQL nuance in action: even on HTTP 200 the body may carry

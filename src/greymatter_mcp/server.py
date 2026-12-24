@@ -48,6 +48,9 @@ def build_server() -> FastMCP:
         format="%(asctime)s %(levelname)s %(name)s: %(message)s",
         stream=sys.stderr,  # stdio transport owns stdout
     )
+    # They log the server's status line and headers as sent, which may repeat our API key.
+    for name in ("httpx", "httpcore"):
+        logging.getLogger(name).setLevel(logging.WARNING)
 
     # The `instructions` string is surfaced to the connected assistant as a
     # natural-language description of what this server offers and how to use it

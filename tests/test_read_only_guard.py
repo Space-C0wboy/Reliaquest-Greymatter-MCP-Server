@@ -2,6 +2,7 @@
 
 import json
 
+import httpx
 import pytest
 from fastmcp import Client
 
@@ -302,3 +303,11 @@ async def test_value_beside_a_secret_label_is_redacted(call, httpx_mock, label):
     sent = {"settings": [{"name": label, "value": "s3cret"}]}
     shown = {"settings": [{"name": label, "value": "[redacted]"}]}
     assert await _redacted(call, httpx_mock, sent) == shown
+
+
+async def test_status_line_that_repeats_our_key_is_not_logged(call, httpx_mock, caplog):
+    caplog.set_level("DEBUG")
+    extensions = {"reason_phrase": b"bad test-api-key-1"}
+    httpx_mock.add_callback(lambda request: httpx.Response(400, extensions=extensions))
+    assert (await call("{ a }")).is_error
+    assert "test-api-key-1" not in caplog.text

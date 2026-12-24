@@ -214,3 +214,25 @@ async def test_our_own_key_is_blanked_in_a_network_error(httpx_mock):
         with pytest.raises(GreyMatterAPIError) as caught:
             await client.execute("mutation { x }", retryable=False)
     assert key not in "".join(traceback.format_exception(caught.value))
+
+
+@pytest.mark.parametrize("status", [200, 400])
+@pytest.mark.parametrize("encoding", ["utf-8", "utf-16"])
+@pytest.mark.parametrize("as_json", [True, False])
+async def test_our_own_key_is_blanked_however_it_is_encoded(httpx_mock, status, encoding, as_json):
+    key = "example/key-123"
+    escaped = "".join(f"\\u{ord(c):04x}" for c in key)
+    slashes = key.replace("/", "\\/")
+    text = f'{{"message": "{escaped}", "data": {{"{key}": ["{slashes}"]}}}}' if as_json else key
+    async with GreyMatterClient(_cfg(api_key=key)) as client:
+        httpx_mock.add_response(
+            status_code=status,
+            content=text.encode(encoding),
+            headers={"content-type": f"text/plain; charset={encoding}"},
+        )
+        try:
+            shown = str(await client.execute("query { x }"))
+        except GreyMatterAPIError as e:
+            shown = f"{e} {e.body}"
+    assert key not in shown
+    assert "[redacted]" in shown
