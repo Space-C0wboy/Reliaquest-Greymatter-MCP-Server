@@ -1,3 +1,4 @@
+import pytest
 from fastmcp import FastMCP
 
 from greymatter_mcp import config
@@ -9,4 +10,14 @@ def test_build_server(monkeypatch):
     config.reset_config_cache()
     mcp = build_server()
     assert isinstance(mcp, FastMCP)
+    config.reset_config_cache()
+
+
+@pytest.mark.parametrize(("read_only", "warns"), [("", True), ("true", False)])
+def test_startup_says_when_writes_are_enabled(monkeypatch, caplog, read_only, warns):
+    monkeypatch.setenv("GREYMATTER_API_KEY", "test-api-key-1")
+    monkeypatch.setenv("GREYMATTER_READ_ONLY", read_only)
+    config.reset_config_cache()
+    build_server()
+    assert ("Write tools are enabled" in caplog.text) is warns
     config.reset_config_cache()

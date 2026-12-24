@@ -23,6 +23,8 @@ from .client import shutdown_client
 from .config import ConfigError, get_config
 from .tools import register_all
 
+logger = logging.getLogger(__name__)
+
 
 def build_server() -> FastMCP:
     """Construct, configure, and fully populate the FastMCP server.
@@ -51,6 +53,12 @@ def build_server() -> FastMCP:
     # They log the server's status line and headers as sent, which may repeat our API key.
     for name in ("httpx", "httpcore"):
         logging.getLogger(name).setLevel(logging.WARNING)
+    # Someone whose read-only setting never reached us must be able to see it.
+    if not config.read_only:
+        logger.warning(
+            "Write tools are enabled. For read-only mode, set GREYMATTER_READ_ONLY=true "
+            "in the server's environment."
+        )
 
     # The `instructions` string is surfaced to the connected assistant as a
     # natural-language description of what this server offers and how to use it

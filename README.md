@@ -141,7 +141,9 @@ Generate a GreyMatter API key from the portal:
 
 ### Configuration
 
-Copy `.env.example` to `.env` and set:
+Set these as environment variables of the server, for example in the `env` block of your MCP client
+(see [Editor integration](#editor-integration)). In a source checkout you can instead copy `.env.example` to `.env`.
+An installed server (`uv tool install`, `pip install`) does not read a `.env` from the folder you start it in.
 
 | Variable | Required | Default | Description |
 |----------|----------|---------|-------------|
