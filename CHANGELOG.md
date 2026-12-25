@@ -7,6 +7,8 @@
   skips 0.29 and later until then.
 
 ### Fixed
+- `graphql_query` sends your variables as written. Before, it dropped a top-level `null` and turned a text holding
+  JSON into a list or object. Give objects and lists as JSON values: JSON text is no longer converted for this tool.
 - `graphql_query` refuses `createApiKey` and `generatePasswordLink` before sending anything. In 0.2.0 it ran them and hid
   the result, so a new API key ended the old one and could not be read. Create keys in the portal.
 - `incident` returns the text of its comments and `reference_list` the values of its rows. `access_group`, `pod`, `role`,
