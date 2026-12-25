@@ -18,3 +18,7 @@ updates:
     groups:
       minor-and-patch:
         update-types: ["minor", "patch"]
+    ignore:
+      # No pytest-httpx release supports httpx 0.29, so uv cannot lock it. Remove with the cap in pyproject.toml.
+      - dependency-name: "httpx"
+        versions: [">=0.29"]
