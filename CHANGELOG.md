@@ -5,6 +5,7 @@
 ### Changed
 - httpx is now capped below 0.29, the newest line the tests can run on (`pytest-httpx` pins 0.27 or 0.28). Dependabot
   skips 0.29 and later until then.
+- A release now runs the CI checks before it builds, and the version is set only in `greymatter_mcp/__init__.py`.
 
 ### Fixed
 - A reply with HTTP 200 but no `data` (for example a maintenance notice) is now an error. Before, it looked like an

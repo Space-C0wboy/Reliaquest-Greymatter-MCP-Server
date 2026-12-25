@@ -18,6 +18,5 @@ This module itself is just the package marker; its only job is to declare the
 package version, which is reported to MCP clients during the handshake.
 """
 
-# Single source of truth for the package version. Surfaced to MCP clients on
-# connect and kept in sync with the version recorded in the project metadata.
+# The only place the version is written: the build reads it from here (pyproject.toml).
 __version__ = "0.2.0"

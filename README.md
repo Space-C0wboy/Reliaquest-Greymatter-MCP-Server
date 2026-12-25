@@ -309,7 +309,8 @@ uv run ruff check .  # lint
 uv run python scripts/generate_from_collection.py  # regenerate tools
 ```
 
-Releases publish to PyPI when a `v*` tag is pushed (see `.github/workflows/release.yml`).
+Releases publish to PyPI when a `v*` tag is pushed (see `.github/workflows/release.yml`). The CI checks must pass
+first, and the tag must match `__version__` in `src/greymatter_mcp/__init__.py`, the only place the version is set.
 
 ## License
 
