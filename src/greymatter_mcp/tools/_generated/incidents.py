@@ -127,7 +127,7 @@ def register(mcp: FastMCP, *, read_only: bool) -> None:
             return await execute_operation(_DOC["acknowledgeIncident"], {"input": input}, customer_slug=customer_slug)
 
         # addIncidentComment (mutation) — GraphQL operation, tool name "add_incident_comment"
-        @mcp.tool(name="add_incident_comment", description="Add a comment to an incident. input: IncidentCommentInput { incidentId, comment }. Variables: after, filter, first, order, input. Example variables: {\"after\":\"T18w\",\"filter\":{\"earliestCreate\":\"2026-05-01T00:00:00.000Z\",\"latestCreate\":\"2026-05-01T00:00:00.000Z\",\"types\":[\"PUBLIC\"]},\"first\":10,\"order\":{\"direction\":\"ASC\",\"orderBy\":\"CREATED_AT\"},\"input\":{\"comment\":\"\",\"incidentId\":\"<ID HERE>\"}}", annotations={"readOnlyHint": False, "destructiveHint": True})
+        @mcp.tool(name="add_incident_comment", description="Add a comment to an incident. input: IncidentCommentInput { incidentId, comment }. Variables: after, filter, first, order, input. Example variables: {\"input\":{\"comment\":\"\",\"incidentId\":\"<ID HERE>\"},\"after\":\"T18w\",\"filter\":{\"earliestCreate\":\"2026-05-01T00:00:00.000Z\",\"latestCreate\":\"2026-05-01T00:00:00.000Z\",\"types\":[\"PUBLIC\"]},\"first\":10,\"order\":{\"direction\":\"ASC\",\"orderBy\":\"CREATED_AT\"}}", annotations={"readOnlyHint": False, "destructiveHint": True})
         async def add_incident_comment(
             input: Annotated[Any, Field(description="GraphQL: IncidentCommentInput!")],
             after: Annotated[str | None, Field(default=None, description="GraphQL: String")] = None,
@@ -163,7 +163,7 @@ def register(mcp: FastMCP, *, read_only: bool) -> None:
             return await execute_operation(_DOC["closeIncident"], {"request": request}, customer_slug=customer_slug)
 
         # releaseIncident (mutation) — GraphQL operation, tool name "release_incident"
-        @mcp.tool(name="release_incident", description="Incidents \u00b7 mutation releaseIncident. Variables: id. Example variables: {\"filter\":{\"fields\":[\"\"]},\"after\":\"T18w\",\"filter1\":{\"includeArchived\":true},\"first\":10,\"order\":{\"direction\":\"ASC\",\"orderBy\":\"CREATED_AT\"},\"after1\":\"T18w\",\"filter2\":{\"includeArchived\":true},\"first1\":10,\"order1\":{\"direction\":\"ASC\",\"orderBy\":\"CREATED_AT\"},\"id\":\"<ID HERE>\"}", annotations={"readOnlyHint": False, "destructiveHint": True})
+        @mcp.tool(name="release_incident", description="Incidents \u00b7 mutation releaseIncident. Variables: id. Example variables: {\"id\":\"<ID HERE>\"}", annotations={"readOnlyHint": False, "destructiveHint": True})
         async def release_incident(
             id: Annotated[str, Field(description="GraphQL: ID!")],
             customer_slug: Annotated[str | None, Field(default=None, description="Override the x-reliaquest-customer (OpCo) header.")] = None,
@@ -171,7 +171,7 @@ def register(mcp: FastMCP, *, read_only: bool) -> None:
             return await execute_operation(_DOC["releaseIncident"], {"id": id}, customer_slug=customer_slug)
 
         # retainIncident (mutation) — GraphQL operation, tool name "retain_incident"
-        @mcp.tool(name="retain_incident", description="Incidents \u00b7 mutation retainIncident. Variables: id. Example variables: {\"filter\":{\"fields\":[\"\"]},\"after\":\"T18w\",\"filter1\":{\"includeArchived\":true},\"first\":10,\"order\":{\"direction\":\"ASC\",\"orderBy\":\"CREATED_AT\"},\"after1\":\"T18w\",\"filter2\":{\"includeArchived\":true},\"first1\":10,\"order1\":{\"direction\":\"ASC\",\"orderBy\":\"CREATED_AT\"},\"id\":\"<ID HERE>\"}", annotations={"readOnlyHint": False, "destructiveHint": True})
+        @mcp.tool(name="retain_incident", description="Incidents \u00b7 mutation retainIncident. Variables: id. Example variables: {\"id\":\"<ID HERE>\"}", annotations={"readOnlyHint": False, "destructiveHint": True})
         async def retain_incident(
             id: Annotated[str, Field(description="GraphQL: ID!")],
             customer_slug: Annotated[str | None, Field(default=None, description="Override the x-reliaquest-customer (OpCo) header.")] = None,
@@ -179,7 +179,7 @@ def register(mcp: FastMCP, *, read_only: bool) -> None:
             return await execute_operation(_DOC["retainIncident"], {"id": id}, customer_slug=customer_slug)
 
         # unresolveIncident (mutation) — GraphQL operation, tool name "unresolve_incident"
-        @mcp.tool(name="unresolve_incident", description="Incidents \u00b7 mutation unresolveIncident. Variables: input. Example variables: {\"filter\":{\"fields\":[\"\"]},\"after\":\"T18w\",\"filter1\":{\"includeArchived\":true},\"first\":10,\"order\":{\"direction\":\"ASC\",\"orderBy\":\"CREATED_AT\"},\"after1\":\"T18w\",\"filter2\":{\"includeArchived\":true},\"first1\":10,\"order1\":{\"direction\":\"ASC\",\"orderBy\":\"CREATED_AT\"},\"input\":{\"incidentId\":\"<ID HERE>\",\"reason\":\"\"}}", annotations={"readOnlyHint": False, "destructiveHint": True})
+        @mcp.tool(name="unresolve_incident", description="Incidents \u00b7 mutation unresolveIncident. Variables: input. Example variables: {\"input\":{\"incidentId\":\"<ID HERE>\",\"reason\":\"\"}}", annotations={"readOnlyHint": False, "destructiveHint": True})
         async def unresolve_incident(
             input: Annotated[Any, Field(description="GraphQL: UnresolveIncidentInput!")],
             customer_slug: Annotated[str | None, Field(default=None, description="Override the x-reliaquest-customer (OpCo) header.")] = None,

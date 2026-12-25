@@ -2,7 +2,17 @@
 
 ## [Unreleased]
 
+### Changed
+- httpx is now capped below 0.29, the newest line the tests can run on (`pytest-httpx` pins 0.27 or 0.28). Dependabot
+  skips 0.29 and later until then.
+- A release now runs the CI checks before it builds, and the version is set only in `greymatter_mcp/__init__.py`.
+
 ### Fixed
+- A reply with HTTP 200 but no `data` (for example a maintenance notice) is now an error. Before, it looked like an
+  empty success, even for a write. An `errors` value that is not a list of objects now shows its message instead of
+  crashing.
+- `graphql_query` sends your variables as written. Before, it dropped a top-level `null` and turned a text holding
+  JSON into a list or object. Give objects and lists as JSON values: JSON text is no longer converted for this tool.
 - `graphql_query` refuses `createApiKey` and `generatePasswordLink` before sending anything. In 0.2.0 it ran them and hid
   the result, so a new API key ended the old one and could not be read. Create keys in the portal.
 - `incident` returns the text of its comments and `reference_list` the values of its rows. `access_group`, `pod`, `role`,
@@ -19,6 +29,10 @@
   `assign_drp_alerts`, `unassign_drp_alerts`, `watch_drp_alerts`, `un_watch_drp_alerts`, `bulk_update_drp_alert_state` and
   `bulk_add_drp_alert_comment` refuse a missing or blank filter, and `delete_api_keys` now requires `user`.
   `graphql_query` applies the same check, so for these operations it needs the target in its variables, not inline.
+- MCP clients are now told this package's version. Before, they were told the version of FastMCP.
+- The example variables in tool descriptions no longer show arguments the tool rejects (`retain_incident`,
+  `release_incident`, `unresolve_incident`, `update_task_retained_status`).
+- Example variables that are cut short now start with the required arguments (26 tools, such as `create_user`).
 
 ## [0.2.0] - 2026-12-24
 

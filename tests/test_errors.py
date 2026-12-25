@@ -1,3 +1,5 @@
+import pytest
+
 from greymatter_mcp.errors import GreyMatterAPIError, GreyMatterGraphQLError
 
 
@@ -22,3 +24,8 @@ def test_graphql_error_shows_partial_data_redacted():
     )
     assert "u-1" in str(err)
     assert "hunter2" not in str(err)
+
+
+@pytest.mark.parametrize("errors", [["boom"], {"message": "boom"}, "boom"])
+def test_graphql_error_keeps_the_message_of_an_odd_errors_value(errors):
+    assert str(GreyMatterGraphQLError(errors)) == "GraphQL error: boom"

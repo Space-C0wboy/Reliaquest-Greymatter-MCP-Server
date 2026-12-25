@@ -1,7 +1,7 @@
 import pytest
 from fastmcp import FastMCP
 
-from greymatter_mcp import config
+from greymatter_mcp import __version__, config
 from greymatter_mcp.server import build_server
 
 
@@ -10,6 +10,7 @@ def test_build_server(monkeypatch):
     config.reset_config_cache()
     mcp = build_server()
     assert isinstance(mcp, FastMCP)
+    assert mcp.version == __version__
     config.reset_config_cache()
 
 

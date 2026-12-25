@@ -175,8 +175,9 @@ async def execute_operation(
     variables: dict[str, Any] | None = None,
     *,
     customer_slug: str | None = None,
+    verbatim: bool = False,
 ) -> Any:
-    """Run a GraphQL document through the shared client, normalizing variables.
+    """Run a GraphQL document through the shared client.
 
     Args:
         query: The GraphQL query or mutation document to execute.
@@ -184,6 +185,8 @@ async def execute_operation(
             empty mapping.
         customer_slug: Optional override for the x-reliaquest-customer (OpCo)
             header, to target a specific company on multi-OpCo accounts.
+        verbatim: Send ``variables`` as written. For hand-written variables
+            (``graphql_query``), where a null or a JSON text is meant as it is.
 
     Returns:
         The ``data`` payload returned by the client for the operation.
@@ -191,13 +194,15 @@ async def execute_operation(
     Raises:
         ValueError: if a bulk write does not say what it applies to (``_BULK_TARGETS``).
 
-    The two normalization steps mirror the helpers above: first ``drop_none``
+    Unless ``verbatim``, two normalization steps mirror the helpers above: first ``drop_none``
     removes unset variables, then ``coerce_json`` repairs any that arrived as JSON
     strings — so the API always receives clean, correctly typed variables.
     """
     # Drop unset vars first, then coerce the survivors so we never waste effort
     # parsing values that were going to be discarded anyway.
-    cleaned = {k: coerce_json(v) for k, v in drop_none(variables or {}).items()}
+    cleaned = variables or {}
+    if not verbatim:
+        cleaned = {k: coerce_json(v) for k, v in drop_none(cleaned).items()}
     is_mutation = is_mutation_document(query)
     if is_mutation:
         _refuse_blank_bulk_target(query, cleaned)

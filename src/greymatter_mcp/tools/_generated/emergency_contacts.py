@@ -40,7 +40,7 @@ _DOC: dict[str, str] = {
 def register(mcp: FastMCP, *, read_only: bool) -> None:
     # --- Queries (always registered) ---
     # emergencyContact (query) — GraphQL operation, tool name "emergency_contact"
-    @mcp.tool(name="emergency_contact", description="Emergency Contacts \u00b7 query emergencyContact. Variables: after, first, after1, first1, after2, filter, first2, order, after3, filter1, first3, order1, after4, filter2, first4, id. Example variables: {\"after\":\"T18w\",\"first\":10,\"after1\":\"T18w\",\"first1\":10,\"after2\":\"T18w\",\"filter\":{\"customers\":[\"<ID HERE>\"],\"ids\":[\"<ID HERE>\"],\"name\":\"\",\"pods\":[\"<ID HERE>\"],\"roles\":[\"<ID HERE>\"],\"users\":[\"<ID HERE>\"]},\"first2\":10,\"order\":{\"direction\":\"ASC\",\"orderBy\":\"NAME\"},\"after3\":\"T18w\",\"filter1\":{\"accessGro...", annotations={"readOnlyHint": True})
+    @mcp.tool(name="emergency_contact", description="Emergency Contacts \u00b7 query emergencyContact. Variables: after, first, after1, first1, after2, filter, first2, order, after3, filter1, first3, order1, after4, filter2, first4, id. Example variables: {\"id\":\"<ID HERE>\",\"after\":\"T18w\",\"first\":10,\"after1\":\"T18w\",\"first1\":10,\"after2\":\"T18w\",\"filter\":{\"customers\":[\"<ID HERE>\"],\"ids\":[\"<ID HERE>\"],\"name\":\"\",\"pods\":[\"<ID HERE>\"],\"roles\":[\"<ID HERE>\"],\"users\":[\"<ID HERE>\"]},\"first2\":10,\"order\":{\"direction\":\"ASC\",\"orderBy\":\"NAME\"},\"after3\":\"T18w\",\"fil...", annotations={"readOnlyHint": True})
     async def emergency_contact(
         id: Annotated[str, Field(description="GraphQL: ID!")],
         after: Annotated[str | None, Field(default=None, description="GraphQL: String")] = None,

@@ -44,7 +44,8 @@ def register(mcp: FastMCP, *, read_only: bool) -> None:
         description=(
             "Run an arbitrary GraphQL document against the GreyMatter API. Use this "
             "for operations not covered by a dedicated tool. Provide the full query/"
-            "mutation string and an optional variables object. When the server is in "
+            "mutation string and an optional variables object, which is sent as written "
+            "(nulls and JSON text included). When the server is in "
             "read-only mode, mutations and block strings (triple quotes) are rejected. "
             "createApiKey and generatePasswordLink are always rejected: create API keys in the "
             "GreyMatter portal, and use send_forgot_password for password resets. Values are "
@@ -95,6 +96,7 @@ def register(mcp: FastMCP, *, read_only: bool) -> None:
                 "portal (Settings > API Key Management); use send_forgot_password for a password reset. "
                 "If the name is only part of a text, pass that text as a variable."
             )
-        # Delegate to the shared executor, which normalizes variables and runs the
-        # document via the shared client.
-        return redact(await execute_operation(query, variables, customer_slug=customer_slug))
+        # verbatim: the clean-up for generated tools would drop a null that clears a value and turn
+        # a String holding JSON into a list.
+        data = await execute_operation(query, variables, customer_slug=customer_slug, verbatim=True)
+        return redact(data)

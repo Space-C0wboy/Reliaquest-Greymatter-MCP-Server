@@ -299,3 +299,13 @@ def test_generated_hints_follow_the_operation_kind(tmp_path):
     (write,) = [line for line in lines if '@mcp.tool(name="write_it"' in line]
     assert '"readOnlyHint": True' in read
     assert '"readOnlyHint": False, "destructiveHint": True' in write
+
+
+def test_example_shows_only_accepted_variables_required_first():
+    gen = _load_generator()
+    example = json.dumps({"after": "x", "filter": "f" * 400, "id": "1", "first": 10})
+    decls = [("first", "Int", False), ("filter", "Filter", False), ("id", "ID!", True)]
+    assert gen._example_snippet(example, decls).startswith('{"id":"1","filter":"fff')
+    assert gen._example_snippet(example, [("id", "ID!", True)]) == '{"id":"1"}'
+    assert gen._example_snippet(example, []) == ""
+    assert gen._example_snippet("null", decls) == gen._example_snippet("5", decls) == ""

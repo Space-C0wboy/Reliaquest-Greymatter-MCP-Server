@@ -37,7 +37,7 @@ _DOC: dict[str, str] = {
 def register(mcp: FastMCP, *, read_only: bool) -> None:
     # --- Queries (always registered) ---
     # integration (query) — GraphQL operation, tool name "integration"
-    @mcp.tool(name="integration", description="Query Management \u00b7 query integration. Variables: after, filter, first, order, after1, first1, after2, first2, id. Example variables: {\"after\":\"T18w\",\"filter\":{\"created\":{\"earliest\":\"2026-05-01T00:00:00.000Z\",\"latest\":\"2026-05-01T00:00:00.000Z\"},\"types\":[\"CONFIGURATION_CHANGED\"]},\"first\":10,\"order\":{\"direction\":\"ASC\",\"orderBy\":\"CREATED_AT\"},\"after1\":\"T18w\",\"first1\":10,\"after2\":\"T18w\",\"first2\":10,\"id\":\"<ID HERE>\"}", annotations={"readOnlyHint": True})
+    @mcp.tool(name="integration", description="Query Management \u00b7 query integration. Variables: after, filter, first, order, after1, first1, after2, first2, id. Example variables: {\"id\":\"<ID HERE>\",\"after\":\"T18w\",\"filter\":{\"created\":{\"earliest\":\"2026-05-01T00:00:00.000Z\",\"latest\":\"2026-05-01T00:00:00.000Z\"},\"types\":[\"CONFIGURATION_CHANGED\"]},\"first\":10,\"order\":{\"direction\":\"ASC\",\"orderBy\":\"CREATED_AT\"},\"after1\":\"T18w\",\"first1\":10,\"after2\":\"T18w\",\"first2\":10}", annotations={"readOnlyHint": True})
     async def integration(
         id: Annotated[str, Field(description="GraphQL: ID!")],
         after: Annotated[str | None, Field(default=None, description="GraphQL: String")] = None,
@@ -64,7 +64,7 @@ def register(mcp: FastMCP, *, read_only: bool) -> None:
         return await execute_operation(_DOC["integrations"], {"after": after, "first": first, "integrationFilter": integrationFilter, "integrationOrder": integrationOrder}, customer_slug=customer_slug)
 
     # searchHistory (query) — GraphQL operation, tool name "search_history"
-    @mcp.tool(name="search_history", description="Query Management \u00b7 query searchHistory. Variables: after, by, filter, first, order. Example variables: {\"after\":\"T18w\",\"by\":{\"incidentId\":\"<ID HERE>\"},\"filter\":{\"includeArchived\":true},\"first\":10,\"order\":{\"direction\":\"ASC\",\"orderBy\":\"CREATED_AT\"}}", annotations={"readOnlyHint": True})
+    @mcp.tool(name="search_history", description="Query Management \u00b7 query searchHistory. Variables: after, by, filter, first, order. Example variables: {\"by\":{\"incidentId\":\"<ID HERE>\"},\"after\":\"T18w\",\"filter\":{\"includeArchived\":true},\"first\":10,\"order\":{\"direction\":\"ASC\",\"orderBy\":\"CREATED_AT\"}}", annotations={"readOnlyHint": True})
     async def search_history(
         by: Annotated[Any, Field(description="GraphQL: QueryBatchSearchBy!")],
         after: Annotated[str | None, Field(default=None, description="GraphQL: String")] = None,

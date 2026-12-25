@@ -1,6 +1,10 @@
 """Guards against known vendor-collection typos resurfacing in generated documents."""
 
+import asyncio
+import json
 import re
+
+from fastmcp import FastMCP
 
 from greymatter_mcp.tools._generated import GENERATED_MODULES
 
@@ -96,3 +100,36 @@ def test_every_declared_variable_is_used_and_passed():
             assert sorted(passed) == sorted(declared), (
                 f"{module.__name__}.{op_name}: passes {passed}, declares {declared}"
             )
+
+
+def test_examples_name_accepted_arguments_and_cut_ones_keep_the_required():
+    for tool in asyncio.run(_tools()):
+        example = tool.description.partition(" Example variables: ")[2].partition(" NOTE:")[0]
+        if not example:
+            continue
+        if example.endswith("..."):
+            missing = set(tool.parameters.get("required", [])) - set(_cut_keys(example))
+            assert not missing, f"{tool.name}: cut example lacks {missing}"
+        else:
+            unknown = set(json.loads(example)) - set(tool.parameters["properties"])
+            assert not unknown, f"{tool.name}: {unknown}"
+
+
+def _cut_keys(example):
+    """Top-level keys of a JSON object that was cut off."""
+    decode, pos = json.JSONDecoder().raw_decode, 1
+    try:
+        while True:
+            key, pos = decode(example, pos)
+            yield key
+            _, pos = decode(example, pos + 1)  # skip ":", then the value
+            pos += 1  # skip ","
+    except ValueError:
+        return
+
+
+async def _tools():
+    mcp = FastMCP()
+    for module in GENERATED_MODULES:
+        module.register(mcp, read_only=False)
+    return await mcp.list_tools()
