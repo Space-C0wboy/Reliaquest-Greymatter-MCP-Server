@@ -41,6 +41,10 @@ _RETRYABLE_STATUS_CODES = frozenset({429, 500, 502, 503, 504})
 _MAX_RETRIES = 3
 # A text or HTML error page cannot be redacted by field name, so show only its start.
 _MAX_ERROR_TEXT = 200
+# These fail before the request is sent, so nothing can have run.
+_NOT_SENT = (httpx.ConnectError, httpx.ConnectTimeout, httpx.PoolTimeout, httpx.UnsupportedProtocol)
+# Added to the error of a call that is never re-sent, when the server may have run it all the same.
+_MAYBE_APPLIED = " If this call was a write, it may have been applied: check the current state before repeating it."
 # Upper bound on how long we are willing to honor a server-provided
 # ``Retry-After`` header. Without a cap, a misbehaving or hostile upstream
 # could send ``Retry-After: 86400`` and effectively park the whole MCP server
@@ -218,11 +222,11 @@ class GreyMatterClient:
                 mutation succeeds server-side but its response is lost, a retry
                 would execute it a second time. With ``retryable=False`` the
                 operation is sent exactly once and any transient failure is
-                surfaced immediately instead of being retried.
+                surfaced immediately instead of being retried. When the server
+                may have run it anyway, the error text says so.
 
         Returns:
-            The ``data`` object from a successful GraphQL response (or, in the
-            unusual case of a non-dict JSON body, the parsed body as-is).
+            The ``data`` object from a successful GraphQL response.
 
         Raises:
             GreyMatterGraphQLError: When the response body carries a GraphQL
@@ -232,8 +236,8 @@ class GreyMatterClient:
                 line — which is exactly WHY we always parse and inspect the
                 body instead of trusting the status code alone.
             GreyMatterAPIError: On HTTP ``>= 400`` responses, on a network
-                failure that exhausts all retries, or on an undecodable
-                (non-JSON) body.
+                failure that exhausts all retries, on an undecodable
+                (non-JSON) body, or on a reply with neither ``errors`` nor ``data``.
 
         Transient failures (network errors and retryable ``429``/``5xx``
         statuses) are retried up to ``_MAX_RETRIES`` times using exponential
@@ -274,10 +278,12 @@ class GreyMatterClient:
                 # non-idempotent mutation) — give up with status 0 ("no HTTP
                 # response"); otherwise schedule a jittered retry.
                 # The text can quote a malformed reply, and so our key if the server repeats it.
-                reason = self._hide_key(str(e))
+                # httpx timeouts have no text at all, so name the exception too.
+                reason = self._hide_key(f"{type(e).__name__}: {e}".removesuffix(": "))
                 if not retryable or attempt == _MAX_RETRIES - 1:
                     # from None: a chained traceback would log the original text
-                    raise GreyMatterAPIError(0, f"Network error: {reason}") from None
+                    hint = "" if retryable or isinstance(e, _NOT_SENT) else f".{_MAYBE_APPLIED}"
+                    raise GreyMatterAPIError(0, f"Network error: {reason}{hint}") from None
                 logger.warning("Network error on attempt %d: %s", attempt + 1, reason)
                 next_backoff = random.uniform(0, 2**attempt)
                 continue
@@ -317,6 +323,9 @@ class GreyMatterClient:
                 )
                 if not isinstance(body, dict | list) and len(message) > _MAX_ERROR_TEXT:
                     message = message[:_MAX_ERROR_TEXT] + "... (cut)"
+                # A 4xx is a refusal, but a gateway's 5xx can hide a write that succeeded.
+                if not retryable and response.status_code >= 500:
+                    message = f"{message}.{_MAYBE_APPLIED}"
                 raise GreyMatterAPIError(response.status_code, message, body)
 
             # HTTP succeeded — but a GraphQL response is only as good as its
@@ -326,7 +335,7 @@ class GreyMatterClient:
             except ValueError as e:
                 raise GreyMatterAPIError(
                     response.status_code,
-                    f"Non-JSON response: {e}",
+                    f"Non-JSON response: {e}{'' if retryable else f'.{_MAYBE_APPLIED}'}",
                     self._hide_key(response.text),
                 ) from e
 
@@ -335,9 +344,21 @@ class GreyMatterClient:
             # (along with any partial `data`) rather than silently returning.
             errors = parsed.get("errors") if isinstance(parsed, dict) else None
             if errors:
-                raise GreyMatterGraphQLError(errors, data=parsed.get("data"))
+                # No `data` key means the operation was refused before it ran. A null one does not:
+                # a write can succeed and a failing response field then blank the whole reply.
+                hint = _MAYBE_APPLIED if not retryable and "data" in parsed else ""
+                raise GreyMatterGraphQLError(errors, data=parsed.get("data"), hint=hint)
+            # No `data` key (a maintenance notice, say) is no sign that anything ran.
+            if not isinstance(parsed, dict) or "data" not in parsed:
+                body = redact(parsed)
+                raise GreyMatterAPIError(
+                    response.status_code,
+                    f"Reply had no data: {str(body)[:_MAX_ERROR_TEXT]}"
+                    f"{'' if retryable else f'.{_MAYBE_APPLIED}'}",
+                    body,
+                )
             # Success: hand back just the `data` payload callers care about.
-            return parsed.get("data") if isinstance(parsed, dict) else parsed
+            return parsed["data"]
 
         # Unreachable in practice: the loop always either returns or raises on
         # its final iteration. Kept as a defensive guard / for type narrowing.

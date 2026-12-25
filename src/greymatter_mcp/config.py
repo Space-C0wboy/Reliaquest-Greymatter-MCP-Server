@@ -23,6 +23,9 @@ from dotenv import load_dotenv
 # Load a local .env file (if present) into os.environ at import time so that
 # development setups don't have to export variables manually. In production the
 # real environment already holds these values and .env is typically absent.
+# The search starts at this file, so an installed server does not see a .env in the current
+# folder. Keep it so: an editor may start us inside an untrusted project, whose .env could set
+# GREYMATTER_BASE_URL and receive the API key.
 load_dotenv()
 
 # Strings that count as "true" for boolean env vars (compared case-insensitively).
@@ -76,7 +79,8 @@ class Config:
         api_key = os.getenv("GREYMATTER_API_KEY", "").strip()
         if not api_key:
             raise ConfigError(
-                "GREYMATTER_API_KEY is required. Set it in your environment or .env file."
+                "GREYMATTER_API_KEY is required. Set it in the server's environment "
+                "(a .env file works only in a source checkout)."
             )
         # httpx quotes an invalid header value in its error, which would put the key in the tool
         # result and the log.

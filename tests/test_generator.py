@@ -264,6 +264,28 @@ def test_drop_nested_roles_order_handles_order_first_and_alone():
     assert "order:" not in out
 
 
+def test_delete_api_keys_must_name_a_user():
+    fix = _load_generator().apply_type_corrections
+    fixed = "mutation deleteApiKeys ($user: ID!) { deleteApiKeys (user: $user) { success } }"
+    assert fix(fixed.replace("ID!", "ID")) == fixed
+    assert fix(fixed) == fixed
+    by_id = "mutation deleteApiKeyById ($id: ID!, $user: ID) { a }"
+    assert fix(by_id) == by_id
+
+
+def test_add_node_selections_fills_only_bare_connections():
+    gen = _load_generator()
+    q = (
+        "query incident($first: Int) { incident { comments (first: $first) { edges {\n cursor\n } }"
+        " activity { edges { cursor } } } }"
+    )
+    out = gen.add_node_selections(q, "incident")
+    assert "cursor node { createdAt text type }\n }" in out
+    assert "activity { edges { cursor } }" in out
+    assert gen.add_node_selections(out, "incident") == out
+    assert gen.add_node_selections(q, "task") == q
+
+
 def test_generated_hints_follow_the_operation_kind(tmp_path):
     items = [
         {"name": "r", "request": {"body": {"mode": "graphql", "graphql": {"query": q}}}}
@@ -277,3 +299,13 @@ def test_generated_hints_follow_the_operation_kind(tmp_path):
     (write,) = [line for line in lines if '@mcp.tool(name="write_it"' in line]
     assert '"readOnlyHint": True' in read
     assert '"readOnlyHint": False, "destructiveHint": True' in write
+
+
+def test_example_shows_only_accepted_variables_required_first():
+    gen = _load_generator()
+    example = json.dumps({"after": "x", "filter": "f" * 400, "id": "1", "first": 10})
+    decls = [("first", "Int", False), ("filter", "Filter", False), ("id", "ID!", True)]
+    assert gen._example_snippet(example, decls).startswith('{"id":"1","filter":"fff')
+    assert gen._example_snippet(example, [("id", "ID!", True)]) == '{"id":"1"}'
+    assert gen._example_snippet(example, []) == ""
+    assert gen._example_snippet("null", decls) == gen._example_snippet("5", decls) == ""

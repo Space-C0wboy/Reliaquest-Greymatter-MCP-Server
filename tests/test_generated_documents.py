@@ -1,6 +1,10 @@
 """Guards against known vendor-collection typos resurfacing in generated documents."""
 
+import asyncio
+import json
 import re
+
+from fastmcp import FastMCP
 
 from greymatter_mcp.tools._generated import GENERATED_MODULES
 
@@ -28,6 +32,33 @@ def test_no_order_parameter_described_as_a_filter_type():
         source = inspect.getsource(module)
         match = pattern.search(source)
         assert match is None, f"{module.__name__}: {match.group(0)}"
+
+
+# Connections still selecting only `cursor`. The first group's node fields are not known: check them
+# against the live schema (scripts/introspect.py) before adding them to the generator's
+# NODE_SELECTIONS. The second group is detail about people and searches inside a larger record.
+_KNOWN_CURSOR_ONLY = {
+    ("task", "comments"),
+    ("task", "activity"),
+    ("incident", "activity"),
+    ("integration", "activity"),
+    ("discoverTask", "activity"),
+    ("incident", "queryBatches"),
+    ("incident", "searchHistory"),
+    *((op, f) for op in ("case", "discoverTask") for f in ("accessGroups", "pods", "roles")),
+    *((op, f) for op in ("case", "discoverTask") for f in ("accessControlPolicies", "users")),
+}
+
+
+def test_connections_return_more_than_cursors():
+    bare = re.compile(r"(\w+)\s*(?:\([^)]*\)\s*)?\{\s*edges\s*\{\s*cursor\s*\}")
+    found = {
+        (op_name, field)
+        for module in GENERATED_MODULES
+        for op_name, document in module._DOC.items()
+        for field in bare.findall(document)
+    }
+    assert found == _KNOWN_CURSOR_ONLY
 
 
 def _nested_roles_args(document):
@@ -69,3 +100,36 @@ def test_every_declared_variable_is_used_and_passed():
             assert sorted(passed) == sorted(declared), (
                 f"{module.__name__}.{op_name}: passes {passed}, declares {declared}"
             )
+
+
+def test_examples_name_accepted_arguments_and_cut_ones_keep_the_required():
+    for tool in asyncio.run(_tools()):
+        example = tool.description.partition(" Example variables: ")[2].partition(" NOTE:")[0]
+        if not example:
+            continue
+        if example.endswith("..."):
+            missing = set(tool.parameters.get("required", [])) - set(_cut_keys(example))
+            assert not missing, f"{tool.name}: cut example lacks {missing}"
+        else:
+            unknown = set(json.loads(example)) - set(tool.parameters["properties"])
+            assert not unknown, f"{tool.name}: {unknown}"
+
+
+def _cut_keys(example):
+    """Top-level keys of a JSON object that was cut off."""
+    decode, pos = json.JSONDecoder().raw_decode, 1
+    try:
+        while True:
+            key, pos = decode(example, pos)
+            yield key
+            _, pos = decode(example, pos + 1)  # skip ":", then the value
+            pos += 1  # skip ","
+    except ValueError:
+        return
+
+
+async def _tools():
+    mcp = FastMCP()
+    for module in GENERATED_MODULES:
+        module.register(mcp, read_only=False)
+    return await mcp.list_tools()

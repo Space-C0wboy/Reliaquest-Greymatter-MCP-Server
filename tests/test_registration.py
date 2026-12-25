@@ -69,6 +69,10 @@ def test_instructions_say_returned_text_is_untrusted():
     assert "untrusted" in build_server().instructions
 
 
+# The bulk DRP tools refuse an input without a filter.
+_INPUT = {"filter": {"active": True}, "bulkCommentBy": {"filter": {"active": True}}}
+
+
 def _dummy(schema):
     return {"integer": 1, "number": 1, "boolean": True, "array": [], "object": {}}.get(
         schema.get("type"), "x"
@@ -87,6 +91,8 @@ async def test_every_hint_matches_the_document_the_tool_sends(monkeypatch, httpx
                 continue
             schema = tool.input_schema
             args = {k: _dummy(schema["properties"][k]) for k in schema.get("required", [])}
+            if "input" in args:
+                args["input"] = _INPUT
             await client.call_tool(tool.name, args)
             document = json.loads(httpx_mock.get_requests()[-1].content)["query"]
             assert document.startswith(("query", "mutation"))
@@ -98,3 +104,10 @@ async def test_every_hint_matches_the_document_the_tool_sends(monkeypatch, httpx
     await shutdown_client()
     assert wrong == []
     assert writes > 50
+
+
+async def test_rate_limit_is_not_described_as_the_remaining_budget():
+    server = build_server()
+    tools = {t.name: t.description for t in await server.list_tools()}
+    assert "not the remaining budget" in tools["rate_limit"]
+    assert "not the remaining API budget" in server.instructions

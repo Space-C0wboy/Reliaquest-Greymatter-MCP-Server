@@ -132,13 +132,52 @@ def coerce_json(value: Any) -> Any:
     return value
 
 
+# Bulk writes that pick their targets by a filter or an optional user -> where that is in the variables.
+# The vendor does not say whether an empty one means "none" or "all", so it is never sent.
+_BULK_TARGETS: dict[str, tuple[str, ...]] = {
+    "assignDRPAlerts": ("input", "filter"),
+    "bulkAddDrpAlertComment": ("input", "bulkCommentBy"),
+    "bulkUpdateDrpAlertState": ("input", "filter"),
+    "unWatchDRPAlerts": ("input", "filter"),
+    "unassignDRPAlerts": ("input", "filter"),
+    "watchDRPAlerts": ("input", "filter"),
+    "deleteApiKeys": ("user",),
+}
+
+
+def _is_blank(value: Any) -> bool:
+    """Return True if ``value`` holds nothing but nulls, blank strings and empty containers."""
+    if isinstance(value, dict):
+        return all(_is_blank(v) for v in value.values())
+    if isinstance(value, list):
+        return all(_is_blank(v) for v in value)
+    return value is None or (isinstance(value, str) and not value.strip())
+
+
+def _refuse_blank_bulk_target(query: str, variables: dict[str, Any]) -> None:
+    """Raise ValueError if the mutation ``query`` names a bulk write whose target is missing or blank."""
+    for operation, path in _BULK_TARGETS.items():
+        if not re.search(rf"\b{operation}\b", query):
+            continue
+        target: Any = variables
+        for key in path:
+            target = target.get(key) if isinstance(target, dict) else None
+        if _is_blank(target):
+            where = ".".join(path)
+            raise ValueError(
+                f"Not sent: {operation} needs a non-empty `{where}`. An empty one might apply to "
+                f"everything. In graphql_query, pass it in the variables as `{where}`, not inline."
+            )
+
+
 async def execute_operation(
     query: str,
     variables: dict[str, Any] | None = None,
     *,
     customer_slug: str | None = None,
+    verbatim: bool = False,
 ) -> Any:
-    """Run a GraphQL document through the shared client, normalizing variables.
+    """Run a GraphQL document through the shared client.
 
     Args:
         query: The GraphQL query or mutation document to execute.
@@ -146,19 +185,29 @@ async def execute_operation(
             empty mapping.
         customer_slug: Optional override for the x-reliaquest-customer (OpCo)
             header, to target a specific company on multi-OpCo accounts.
+        verbatim: Send ``variables`` as written. For hand-written variables
+            (``graphql_query``), where a null or a JSON text is meant as it is.
 
     Returns:
         The ``data`` payload returned by the client for the operation.
 
-    The two normalization steps mirror the helpers above: first ``drop_none``
+    Raises:
+        ValueError: if a bulk write does not say what it applies to (``_BULK_TARGETS``).
+
+    Unless ``verbatim``, two normalization steps mirror the helpers above: first ``drop_none``
     removes unset variables, then ``coerce_json`` repairs any that arrived as JSON
     strings — so the API always receives clean, correctly typed variables.
     """
-    # Reuse the process-wide client (handles auth, base URL, and timeouts).
-    client = await get_client()
     # Drop unset vars first, then coerce the survivors so we never waste effort
     # parsing values that were going to be discarded anyway.
-    cleaned = {k: coerce_json(v) for k, v in drop_none(variables or {}).items()}
+    cleaned = variables or {}
+    if not verbatim:
+        cleaned = {k: coerce_json(v) for k, v in drop_none(cleaned).items()}
+    is_mutation = is_mutation_document(query)
+    if is_mutation:
+        _refuse_blank_bulk_target(query, cleaned)
+    # Reuse the process-wide client (handles auth, base URL, and timeouts).
+    client = await get_client()
     # Only queries are safe to retry. A mutation that succeeds server-side but
     # whose response is lost (read timeout, gateway 5xx) would be re-sent on a
     # retry and run twice — duplicate comments, duplicate API keys, a playbook
@@ -167,5 +216,5 @@ async def execute_operation(
         query,
         cleaned,
         customer_slug=customer_slug,
-        retryable=not is_mutation_document(query),
+        retryable=not is_mutation,
     )

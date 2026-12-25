@@ -41,7 +41,7 @@ _DOC: dict[str, str] = {
 def register(mcp: FastMCP, *, read_only: bool) -> None:
     # --- Queries (always registered) ---
     # customerDetection (query) — GraphQL operation, tool name "customer_detection"
-    @mcp.tool(name="customer_detection", description="Detections \u00b7 query customerDetection. Variables: after, filter, first, order, by, id. Example variables: {\"after\":\"T18w\",\"filter\":{\"activityLogType\":\"BULK_NEW_RULES_DEPLOYED\",\"activityLogTypes\":[\"BULK_NEW_RULES_DEPLOYED\"],\"bulkJobId\":\"<ID HERE>\",\"customerDetectionId\":\"<ID HERE>\",\"draftCustomerDetectionId\":\"<ID HERE>\",\"isBulk\":true,\"parentCustomerId\":\"\"},\"first\":10,\"order\":{\"direction\":\"ASC\",\"orderBy...", annotations={"readOnlyHint": True})
+    @mcp.tool(name="customer_detection", description="Detections \u00b7 query customerDetection. Variables: after, filter, first, order, by, id. Example variables: {\"by\":{\"deployed\":true,\"latest\":true,\"version\":0},\"id\":\"<ID HERE>\",\"after\":\"T18w\",\"filter\":{\"activityLogType\":\"ADM_FIELD_SWAP_APPLIED\",\"activityLogTypes\":[\"ADM_FIELD_SWAP_APPLIED\"],\"bulkJobId\":\"<ID HERE>\",\"customerDetectionId\":\"<ID HERE>\",\"draftCustomerDetectionId\":\"<ID HERE>\",\"isBulk\":true,\"pare...", annotations={"readOnlyHint": True})
     async def customer_detection(
         by: Annotated[Any, Field(description="GraphQL: DetectionRuleLogicBy!")],
         id: Annotated[str, Field(description="GraphQL: ID!")],
@@ -65,7 +65,7 @@ def register(mcp: FastMCP, *, read_only: bool) -> None:
         return await execute_operation(_DOC["customerDetectionActivityLogEntries"], {"after": after, "filter": filter, "first": first, "order": order}, customer_slug=customer_slug)
 
     # customerDetectionActivityLogEntry (query) — GraphQL operation, tool name "customer_detection_activity_log_entry"
-    @mcp.tool(name="customer_detection_activity_log_entry", description="Detections \u00b7 query customerDetectionActivityLogEntry. Variables: after, filter, first, order, id. Example variables: {\"after\":\"T18w\",\"filter\":{\"types\":[\"PUBLIC\"],\"user\":\"<ID HERE>\"},\"first\":10,\"order\":{\"direction\":\"ASC\",\"orderBy\":\"CREATED_AT\"},\"id\":\"<ID HERE>\"}", annotations={"readOnlyHint": True})
+    @mcp.tool(name="customer_detection_activity_log_entry", description="Detections \u00b7 query customerDetectionActivityLogEntry. Variables: after, filter, first, order, id. Example variables: {\"id\":\"<ID HERE>\",\"after\":\"T18w\",\"filter\":{\"types\":[\"PUBLIC\"],\"user\":\"<ID HERE>\"},\"first\":10,\"order\":{\"direction\":\"ASC\",\"orderBy\":\"CREATED_AT\"}}", annotations={"readOnlyHint": True})
     async def customer_detection_activity_log_entry(
         id: Annotated[str, Field(description="GraphQL: ID!")],
         after: Annotated[str | None, Field(default=None, description="GraphQL: String")] = None,
@@ -99,7 +99,7 @@ def register(mcp: FastMCP, *, read_only: bool) -> None:
         return await execute_operation(_DOC["detectionRules"], {"after": after, "detectionRuleOrder": detectionRuleOrder, "filter": filter, "first": first}, customer_slug=customer_slug)
 
     # draftCustomerDetection (query) — GraphQL operation, tool name "draft_customer_detection"
-    @mcp.tool(name="draft_customer_detection", description="Detections \u00b7 query draftCustomerDetection. Variables: after, filter, first, order, by. Example variables: {\"after\":\"T18w\",\"filter\":{\"activityLogType\":\"BULK_NEW_RULES_DEPLOYED\",\"activityLogTypes\":[\"BULK_NEW_RULES_DEPLOYED\"],\"bulkJobId\":\"<ID HERE>\",\"customerDetectionId\":\"<ID HERE>\",\"draftCustomerDetectionId\":\"<ID HERE>\",\"isBulk\":true,\"parentCustomerId\":\"\"},\"first\":10,\"order\":{\"direction\":\"ASC\",\"orderBy...", annotations={"readOnlyHint": True})
+    @mcp.tool(name="draft_customer_detection", description="Detections \u00b7 query draftCustomerDetection. Variables: after, filter, first, order, by. Example variables: {\"by\":{\"displaySlug\":0,\"id\":\"<ID HERE>\",\"publishedVersionId\":\"<ID HERE>\"},\"after\":\"T18w\",\"filter\":{\"activityLogType\":\"ADM_FIELD_SWAP_APPLIED\",\"activityLogTypes\":[\"ADM_FIELD_SWAP_APPLIED\"],\"bulkJobId\":\"<ID HERE>\",\"customerDetectionId\":\"<ID HERE>\",\"draftCustomerDetectionId\":\"<ID HERE>\",\"isBulk\":tru...", annotations={"readOnlyHint": True})
     async def draft_customer_detection(
         by: Annotated[Any, Field(description="GraphQL: DraftCustomerDetectionBy!")],
         after: Annotated[str | None, Field(default=None, description="GraphQL: String")] = None,

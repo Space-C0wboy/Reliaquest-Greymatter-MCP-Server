@@ -82,7 +82,8 @@ registered.
   Relay-paginated — pass `first`/`after` and read `edges`, `pageInfo`, and `totalCount`.
   Most accept a domain filter and order input (e.g. `incidentFilter`, `incidentOrder`).
 - **Single-item queries** (`incident`, `task`, `case`, `user`, …) take a `by` argument
-  (e.g. an id or ticket number) to fetch one record with its full detail and comments.
+  (e.g. an id or ticket number) to fetch one record with its full detail. `incident` and `case`
+  include the comment text; `task` returns only the number of comments.
 - **Incident workflow** mutations cover the GreyMatter Investigate lifecycle:
   `acknowledge_incident`, `assign_incident`, `add_incident_comment`,
   `update_incident_state`, and `close_incident`. Incident close codes include
@@ -93,13 +94,17 @@ registered.
 - **Respond / playbooks:** `run_playbook` executes a predefined playbook; `playbook_runs`
   and `playbook_run` read execution results.
 - **`graphql_query` escape hatch** runs an arbitrary GraphQL document for anything without
-  a dedicated tool. In read-only mode it rejects mutations.
+  a dedicated tool. In read-only mode it rejects mutations. Its variables are sent as written: give objects and
+  lists as JSON values, not as JSON text.
 - **No dedicated tool returns a live credential.** There is no `create_api_key` or `generate_password_link`
-  (create keys in the portal, use `send_forgot_password` for resets), and `api_keys` omits `key`.
+  (create keys in the portal, use `send_forgot_password` for resets), and `api_keys` omits `key`. `graphql_query`
+  refuses `createApiKey` and `generatePasswordLink` too: it would hide the result, and a new key ends the old one.
+- **Bulk writes need a target.** The DRP alert tools that take a `filter` refuse an empty one, and `delete_api_keys` requires
+  `user`. `graphql_query` checks the same operations: pass their `input` or `user` in the variables, not inline.
 - **`customer_slug` on every tool** overrides the `x-reliaquest-customer` (OpCo) header for
   that single call — see [Multi-OpCo](#multi-opco-header-slug).
-- **`rate_limit`** reports your remaining API budget (the API allows 5000 points/hour per
-  company account; each returned node counts as one point).
+- **`rate_limit`** returns the API's `cost` number, not your remaining budget
+  (see [Rate limits](#rate-limits)).
 
 See [`docs/ENDPOINTS.md`](docs/ENDPOINTS.md) for the full tool ↔ GraphQL-operation mapping.
 
@@ -139,7 +144,9 @@ Generate a GreyMatter API key from the portal:
 
 ### Configuration
 
-Copy `.env.example` to `.env` and set:
+Set these as environment variables of the server, for example in the `env` block of your MCP client
+(see [Editor integration](#editor-integration)). In a source checkout you can instead copy `.env.example` to `.env`.
+An installed server (`uv tool install`, `pip install`) does not read a `.env` from the folder you start it in.
 
 | Variable | Required | Default | Description |
 |----------|----------|---------|-------------|
@@ -235,7 +242,8 @@ GreyMatter accounts that manage multiple operating companies (OpCos) use the
 
 The GreyMatter API enforces a limit of **5000 points/hour per company account**. Each node
 entity returned counts as **1 point**, so large paginated queries consume points quickly.
-Use the **`rate_limit`** tool to check your current usage.
+The **`rate_limit`** tool returns only the API's `cost` number. It is not the remaining budget, and the vendor's
+collection does not say whether it covers one query or the hour.
 
 ## Known limitations
 
@@ -275,7 +283,6 @@ It prevents accidents. What the API key is allowed to do is the real limit, so g
 - *"What detection rules are deployed, and which map to MITRE techniques?"* →
   `detection_rules`.
 - *"List the 25 most recent open cases."* → `cases` (set `first3: 25`).
-- *"How much of my API rate-limit budget is left?"* → `rate_limit`.
 
 ## How tools are generated
 
@@ -302,7 +309,8 @@ uv run ruff check .  # lint
 uv run python scripts/generate_from_collection.py  # regenerate tools
 ```
 
-Releases publish to PyPI when a `v*` tag is pushed (see `.github/workflows/release.yml`).
+Releases publish to PyPI when a `v*` tag is pushed (see `.github/workflows/release.yml`). The CI checks must pass
+first, and the tag must match `__version__` in `src/greymatter_mcp/__init__.py`, the only place the version is set.
 
 ## License
 

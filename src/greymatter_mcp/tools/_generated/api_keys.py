@@ -30,7 +30,7 @@ from .._common import execute_operation
 _DOC: dict[str, str] = {
     "apiKeys": "query apiKeys ($after: String, $filter: AccessGroupFilter, $first: Int, $order: AccessGroupOrder, $after1: String, $filter1: PodFilter, $first1: Int, $order1: PodOrder, $after2: String, $filter2: RoleFilter, $first2: Int, $user: ID) {\n    apiKeys (user: $user) {\n        createdAt\n        expiresAt\n        id\n        lastQuery\n        lastUsedAt\n        user {\n            accessGroups (after: $after, filter: $filter, first: $first, order: $order) {\n                totalCount\n            }\n            email\n            fullName\n            id\n            pods (after: $after1, filter: $filter1, first: $first1, order: $order1) {\n                totalCount\n            }\n            roles (after: $after2, filter: $filter2, first: $first2) {\n                totalCount\n            }\n            serviceNowId\n        }\n    }\n}",
     "deleteApiKeyById": "mutation deleteApiKeyById ($id: ID!, $user: ID) {\n    deleteApiKeyById (id: $id, user: $user) {\n        success\n    }\n}",
-    "deleteApiKeys": "mutation deleteApiKeys ($user: ID) {\n    deleteApiKeys (user: $user) {\n        success\n    }\n}",
+    "deleteApiKeys": "mutation deleteApiKeys ($user: ID!) {\n    deleteApiKeys (user: $user) {\n        success\n    }\n}",
 }
 
 
@@ -69,7 +69,7 @@ def register(mcp: FastMCP, *, read_only: bool) -> None:
         # deleteApiKeys (mutation) — GraphQL operation, tool name "delete_api_keys"
         @mcp.tool(name="delete_api_keys", description="API Keys \u00b7 mutation deleteApiKeys. Variables: user. Example variables: {\"user\":\"<ID HERE>\"}", annotations={"readOnlyHint": False, "destructiveHint": True})
         async def delete_api_keys(
-            user: Annotated[str | None, Field(default=None, description="GraphQL: ID")] = None,
+            user: Annotated[str, Field(description="GraphQL: ID!")],
             customer_slug: Annotated[str | None, Field(default=None, description="Override the x-reliaquest-customer (OpCo) header.")] = None,
         ) -> Any:
             return await execute_operation(_DOC["deleteApiKeys"], {"user": user}, customer_slug=customer_slug)

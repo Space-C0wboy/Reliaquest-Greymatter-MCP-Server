@@ -116,13 +116,13 @@ async def test_possible_mutation_is_sent_once_on_a_gateway_error(
             id="API key list",
         ),
         pytest.param(
-            "mutation { createApiKey { success apiKey { id key } } }",
+            "{ a }",
             {"createApiKey": {"success": True, "apiKey": {"id": "1", "key": "s3cret"}}},
             {"createApiKey": {"success": True, "apiKey": {"id": "1", "key": "[redacted]"}}},
             id="new API key",
         ),
         pytest.param(
-            "mutation { generatePasswordLink { link success } }",
+            "{ a }",
             {"generatePasswordLink": {"link": "https://x.example/s3cret", "success": True}},
             {"generatePasswordLink": {"link": "[redacted]", "success": True}},
             id="password link",
@@ -141,13 +141,35 @@ async def test_possible_mutation_is_sent_once_on_a_gateway_error(
         ),
     ],
 )
-async def test_raw_query_results_are_redacted(call, httpx_mock, monkeypatch, query, data, expected):
-    if query.startswith("mutation"):
-        monkeypatch.setenv("GREYMATTER_READ_ONLY", "false")
-        config.reset_config_cache()
+async def test_raw_query_results_are_redacted(call, httpx_mock, query, data, expected):
     httpx_mock.add_response(json={"data": data})
     result = await call(query)
     assert json.loads(result.content[0].text) == expected
+
+
+@pytest.mark.parametrize(
+    ("query", "sent"),
+    [
+        ("mutation { createApiKey { success apiKey { id key } } }", False),
+        ("mutation { generatePasswordLink { link success } }", False),
+        ("mutation { k: createApiKey { apiKey { k: key } } }", False),
+        ("fragment F on Mutation { createApiKey { success } } mutation { ...F }", False),
+        ('mutation { a(t: """x""") createApiKey { success } }', False),
+        ('mutation { deleteApiKeyById(id: "1") { success } }', True),
+        ('{ __type(name: "createApiKey") { name } }', True),
+    ],
+)
+async def test_credential_creating_mutation_is_refused_with_writes_on(
+    call, httpx_mock, monkeypatch, query, sent
+):
+    monkeypatch.setenv("GREYMATTER_READ_ONLY", "false")
+    config.reset_config_cache()
+    if sent:
+        httpx_mock.add_response(json={"data": {"a": 1}})
+    result = await call(query)
+    assert len(httpx_mock.get_requests()) == sent
+    assert result.is_error is not sent
+    assert sent or "portal" in result.content[0].text
 
 
 @pytest.mark.parametrize("key", ["s3cret\nrest", "s3cret\x07", "s3cret\u00e9"])

@@ -180,7 +180,7 @@ def register(mcp: FastMCP, *, read_only: bool) -> None:
             return await execute_operation(_DOC["updateDrpAlertState"], {"input": input}, customer_slug=customer_slug)
 
         # watchDRPAlert (mutation) — GraphQL operation, tool name "watch_drp_alert"
-        @mcp.tool(name="watch_drp_alert", description="DRP Alerts \u00b7 mutation watchDRPAlert. Variables: after, filter, first, order, after1, filter1, first1, order1, after2, filter2, first2, shortCode. Example variables: {\"after\":\"T18w\",\"filter\":{\"customers\":[\"<ID HERE>\"],\"ids\":[\"<ID HERE>\"],\"name\":\"\",\"pods\":[\"<ID HERE>\"],\"roles\":[\"<ID HERE>\"],\"users\":[\"<ID HERE>\"]},\"first\":10,\"order\":{\"direction\":\"ASC\",\"orderBy\":\"NAME\"},\"after1\":\"T18w\",\"filter1\":{\"accessGroups\":[\"<ID HERE>\"],\"customers\":[\"<ID HERE>\"],\"ids\":[\"<ID...", annotations={"readOnlyHint": False, "destructiveHint": True})
+        @mcp.tool(name="watch_drp_alert", description="DRP Alerts \u00b7 mutation watchDRPAlert. Variables: after, filter, first, order, after1, filter1, first1, order1, after2, filter2, first2, shortCode. Example variables: {\"shortCode\":\"\",\"after\":\"T18w\",\"filter\":{\"customers\":[\"<ID HERE>\"],\"ids\":[\"<ID HERE>\"],\"name\":\"\",\"pods\":[\"<ID HERE>\"],\"roles\":[\"<ID HERE>\"],\"users\":[\"<ID HERE>\"]},\"first\":10,\"order\":{\"direction\":\"ASC\",\"orderBy\":\"NAME\"},\"after1\":\"T18w\",\"filter1\":{\"accessGroups\":[\"<ID HERE>\"],\"customers\":[\"<ID HERE...", annotations={"readOnlyHint": False, "destructiveHint": True})
         async def watch_drp_alert(
             shortCode: Annotated[str, Field(description="GraphQL: String!")],
             after: Annotated[str | None, Field(default=None, description="GraphQL: String")] = None,

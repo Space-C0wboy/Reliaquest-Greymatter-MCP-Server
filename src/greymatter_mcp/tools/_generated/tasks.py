@@ -45,7 +45,7 @@ _DOC: dict[str, str] = {
 def register(mcp: FastMCP, *, read_only: bool) -> None:
     # --- Queries (always registered) ---
     # task (query) — GraphQL operation, tool name "task"
-    @mcp.tool(name="task", description="Fetch a single task by id, including comments. Variables: after, filter, first, order, after1, filter1, first1, order1, after2, filter2, first2, order2, after3, filter3, first3, after4, filter4, first4, order4, after5, filter5, first5, order5, after6, filter6, first6, order6, after7, filter7, first7, after8, first8, after9, first9, after10, filter8, first10, order8, after11, filter9, first11, order9, after12, filter10, first12, by. Example variables: {\"after\":\"T18w\",\"filter\":{\"created\":{\"earliest\":\"2026-05-01T00:00:00.000Z\",\"latest\":\"2026-05-01T00:00:00.000Z\"},\"types\":[\"CREATED\"]},\"first\":10,\"order\":{\"direction\":\"ASC\",\"orderByList\":[\"CREATED_AT\"]},\"after1\":\"T18w\",\"filter1\":{\"customers\":[\"<ID HERE>\"],\"ids\":[\"<ID HERE>\"],\"name\":\"\",\"pods\":[\"<ID ...", annotations={"readOnlyHint": True})
+    @mcp.tool(name="task", description="Fetch a single task by id. Comment text is not included, only the number of comments (comments.totalCount). Variables: after, filter, first, order, after1, filter1, first1, order1, after2, filter2, first2, order2, after3, filter3, first3, after4, filter4, first4, order4, after5, filter5, first5, order5, after6, filter6, first6, order6, after7, filter7, first7, after8, first8, after9, first9, after10, filter8, first10, order8, after11, filter9, first11, order9, after12, filter10, first12, by. Example variables: {\"by\":{\"externalId\":\"\",\"id\":\"<ID HERE>\",\"slug\":\"\"},\"after\":\"T18w\",\"filter\":{\"created\":{\"earliest\":\"2026-11-01T00:00:00.000Z\",\"latest\":\"2026-11-01T00:00:00.000Z\"},\"types\":[\"CREATED\"]},\"first\":10,\"order\":{\"direction\":\"ASC\",\"orderByList\":[\"CREATED_AT\"]},\"after1\":\"T18w\",\"filter1\":{\"customers\":[\"<ID H...", annotations={"readOnlyHint": True})
     async def task(
         by: Annotated[Any, Field(description="GraphQL: TaskBy!")],
         after: Annotated[str | None, Field(default=None, description="GraphQL: String")] = None,
@@ -111,7 +111,7 @@ def register(mcp: FastMCP, *, read_only: bool) -> None:
     if not read_only:
         # --- Mutations (registered only when read_only is False) ---
         # acknowledgeTask (mutation) — GraphQL operation, tool name "acknowledge_task"
-        @mcp.tool(name="acknowledge_task", description="Tasks \u00b7 mutation acknowledgeTask. Variables: after, filter, first, order, input. Example variables: {\"after\":\"T18w\",\"filter\":{\"created\":{\"earliest\":\"2026-05-01T00:00:00.000Z\",\"latest\":\"2026-05-01T00:00:00.000Z\"},\"types\":[\"PUBLIC\"]},\"first\":10,\"order\":{\"direction\":\"ASC\",\"orderBy\":\"CREATED_AT\"},\"input\":{\"actionMethod\":\"ACTION_TOKEN\",\"taskId\":\"<ID HERE>\"}}", annotations={"readOnlyHint": False, "destructiveHint": True})
+        @mcp.tool(name="acknowledge_task", description="Tasks \u00b7 mutation acknowledgeTask. Variables: after, filter, first, order, input. Example variables: {\"input\":{\"actionMethod\":\"ACTION_TOKEN\",\"taskId\":\"<ID HERE>\"},\"after\":\"T18w\",\"filter\":{\"created\":{\"earliest\":\"2026-05-01T00:00:00.000Z\",\"latest\":\"2026-05-01T00:00:00.000Z\"},\"types\":[\"PUBLIC\"]},\"first\":10,\"order\":{\"direction\":\"ASC\",\"orderBy\":\"CREATED_AT\"}}", annotations={"readOnlyHint": False, "destructiveHint": True})
         async def acknowledge_task(
             input: Annotated[Any, Field(description="GraphQL: AcknowledgeTaskInput!")],
             after: Annotated[str | None, Field(default=None, description="GraphQL: String")] = None,
@@ -123,7 +123,7 @@ def register(mcp: FastMCP, *, read_only: bool) -> None:
             return await execute_operation(_DOC["acknowledgeTask"], {"input": input, "after": after, "filter": filter, "first": first, "order": order}, customer_slug=customer_slug)
 
         # addTaskComment (mutation) — GraphQL operation, tool name "add_task_comment"
-        @mcp.tool(name="add_task_comment", description="Add a comment to a task. input: TaskCommentInput { taskId, comment }. Variables: after, filter, first, order, input. Example variables: {\"after\":\"T18w\",\"filter\":{\"created\":{\"earliest\":\"2026-05-01T00:00:00.000Z\",\"latest\":\"2026-05-01T00:00:00.000Z\"},\"types\":[\"PUBLIC\"]},\"first\":10,\"order\":{\"direction\":\"ASC\",\"orderBy\":\"CREATED_AT\"},\"input\":{\"comment\":\"\",\"taskId\":\"<ID HERE>\"}}", annotations={"readOnlyHint": False, "destructiveHint": True})
+        @mcp.tool(name="add_task_comment", description="Add a comment to a task. input: TaskCommentInput { taskId, comment }. Variables: after, filter, first, order, input. Example variables: {\"input\":{\"comment\":\"\",\"taskId\":\"<ID HERE>\"},\"after\":\"T18w\",\"filter\":{\"created\":{\"earliest\":\"2026-05-01T00:00:00.000Z\",\"latest\":\"2026-05-01T00:00:00.000Z\"},\"types\":[\"PUBLIC\"]},\"first\":10,\"order\":{\"direction\":\"ASC\",\"orderBy\":\"CREATED_AT\"}}", annotations={"readOnlyHint": False, "destructiveHint": True})
         async def add_task_comment(
             input: Annotated[Any, Field(description="GraphQL: TaskCommentInput!")],
             after: Annotated[str | None, Field(default=None, description="GraphQL: String")] = None,
@@ -135,7 +135,7 @@ def register(mcp: FastMCP, *, read_only: bool) -> None:
             return await execute_operation(_DOC["addTaskComment"], {"input": input, "after": after, "filter": filter, "first": first, "order": order}, customer_slug=customer_slug)
 
         # assignTask (mutation) — GraphQL operation, tool name "assign_task"
-        @mcp.tool(name="assign_task", description="Assign a task to a GreyMatter user. input: AssignTaskInput { taskId, assigneeId }. Variables: after, filter, first, order, input. Example variables: {\"after\":\"T18w\",\"filter\":{\"created\":{\"earliest\":\"2026-05-01T00:00:00.000Z\",\"latest\":\"2026-05-01T00:00:00.000Z\"},\"types\":[\"PUBLIC\"]},\"first\":10,\"order\":{\"direction\":\"ASC\",\"orderBy\":\"CREATED_AT\"},\"input\":{\"assigneeId\":\"<ID HERE>\",\"taskId\":\"<ID HERE>\"}}", annotations={"readOnlyHint": False, "destructiveHint": True})
+        @mcp.tool(name="assign_task", description="Assign a task to a GreyMatter user. input: AssignTaskInput { taskId, assigneeId }. Variables: after, filter, first, order, input. Example variables: {\"input\":{\"assigneeId\":\"<ID HERE>\",\"taskId\":\"<ID HERE>\"},\"after\":\"T18w\",\"filter\":{\"created\":{\"earliest\":\"2026-05-01T00:00:00.000Z\",\"latest\":\"2026-05-01T00:00:00.000Z\"},\"types\":[\"PUBLIC\"]},\"first\":10,\"order\":{\"direction\":\"ASC\",\"orderBy\":\"CREATED_AT\"}}", annotations={"readOnlyHint": False, "destructiveHint": True})
         async def assign_task(
             input: Annotated[Any, Field(description="GraphQL: AssignTaskInput!")],
             after: Annotated[str | None, Field(default=None, description="GraphQL: String")] = None,
@@ -167,7 +167,7 @@ def register(mcp: FastMCP, *, read_only: bool) -> None:
             return await execute_operation(_DOC["createTask"], {"input": input, "after": after, "filter": filter, "first": first, "order": order}, customer_slug=customer_slug)
 
         # resolveTask (mutation) — GraphQL operation, tool name "resolve_task"
-        @mcp.tool(name="resolve_task", description="Resolve a task. input: ResolveTaskInput { taskId, closeCode (CANCELLED, DUPLICATE, or RESOLVED), closeNote }. Variables: after, filter, first, order, input. Example variables: {\"after\":\"T18w\",\"filter\":{\"created\":{\"earliest\":\"2026-05-01T00:00:00.000Z\",\"latest\":\"2026-05-01T00:00:00.000Z\"},\"types\":[\"PUBLIC\"]},\"first\":10,\"order\":{\"direction\":\"ASC\",\"orderBy\":\"CREATED_AT\"},\"input\":{\"closeCode\":\"CANCELLED\",\"closeNote\":\"\",\"taskId\":\"<ID HERE>\"}}", annotations={"readOnlyHint": False, "destructiveHint": True})
+        @mcp.tool(name="resolve_task", description="Resolve a task. input: ResolveTaskInput { taskId, closeCode (CANCELLED, DUPLICATE, or RESOLVED), closeNote }. Variables: after, filter, first, order, input. Example variables: {\"input\":{\"closeCode\":\"CANCELLED\",\"closeNote\":\"\",\"taskId\":\"<ID HERE>\"},\"after\":\"T18w\",\"filter\":{\"created\":{\"earliest\":\"2026-05-01T00:00:00.000Z\",\"latest\":\"2026-05-01T00:00:00.000Z\"},\"types\":[\"PUBLIC\"]},\"first\":10,\"order\":{\"direction\":\"ASC\",\"orderBy\":\"CREATED_AT\"}}", annotations={"readOnlyHint": False, "destructiveHint": True})
         async def resolve_task(
             input: Annotated[Any, Field(description="GraphQL: ResolveTaskInput!")],
             after: Annotated[str | None, Field(default=None, description="GraphQL: String")] = None,
@@ -179,7 +179,7 @@ def register(mcp: FastMCP, *, read_only: bool) -> None:
             return await execute_operation(_DOC["resolveTask"], {"input": input, "after": after, "filter": filter, "first": first, "order": order}, customer_slug=customer_slug)
 
         # unresolveTask (mutation) — GraphQL operation, tool name "unresolve_task"
-        @mcp.tool(name="unresolve_task", description="Tasks \u00b7 mutation unresolveTask. Variables: after, filter, first, order, input. Example variables: {\"after\":\"T18w\",\"filter\":{\"created\":{\"earliest\":\"2026-05-01T00:00:00.000Z\",\"latest\":\"2026-05-01T00:00:00.000Z\"},\"types\":[\"PUBLIC\"]},\"first\":10,\"order\":{\"direction\":\"ASC\",\"orderBy\":\"CREATED_AT\"},\"input\":{\"taskId\":\"<ID HERE>\"}}", annotations={"readOnlyHint": False, "destructiveHint": True})
+        @mcp.tool(name="unresolve_task", description="Tasks \u00b7 mutation unresolveTask. Variables: after, filter, first, order, input. Example variables: {\"input\":{\"taskId\":\"<ID HERE>\"},\"after\":\"T18w\",\"filter\":{\"created\":{\"earliest\":\"2026-05-01T00:00:00.000Z\",\"latest\":\"2026-05-01T00:00:00.000Z\"},\"types\":[\"PUBLIC\"]},\"first\":10,\"order\":{\"direction\":\"ASC\",\"orderBy\":\"CREATED_AT\"}}", annotations={"readOnlyHint": False, "destructiveHint": True})
         async def unresolve_task(
             input: Annotated[Any, Field(description="GraphQL: UnresolveTaskInput!")],
             after: Annotated[str | None, Field(default=None, description="GraphQL: String")] = None,
@@ -191,7 +191,7 @@ def register(mcp: FastMCP, *, read_only: bool) -> None:
             return await execute_operation(_DOC["unresolveTask"], {"input": input, "after": after, "filter": filter, "first": first, "order": order}, customer_slug=customer_slug)
 
         # updateTaskRetainedStatus (mutation) — GraphQL operation, tool name "update_task_retained_status"
-        @mcp.tool(name="update_task_retained_status", description="Tasks \u00b7 mutation updateTaskRetainedStatus. Variables: input. Example variables: {\"after\":\"T18w\",\"filter\":{\"created\":{\"earliest\":\"2026-05-01T00:00:00.000Z\",\"latest\":\"2026-05-01T00:00:00.000Z\"},\"types\":[\"PUBLIC\"]},\"first\":10,\"order\":{\"direction\":\"ASC\",\"orderBy\":\"CREATED_AT\"},\"input\":{\"retained\":true,\"taskId\":\"<ID HERE>\"}}", annotations={"readOnlyHint": False, "destructiveHint": True})
+        @mcp.tool(name="update_task_retained_status", description="Tasks \u00b7 mutation updateTaskRetainedStatus. Variables: input. Example variables: {\"input\":{\"retained\":true,\"taskId\":\"<ID HERE>\"}}", annotations={"readOnlyHint": False, "destructiveHint": True})
         async def update_task_retained_status(
             input: Annotated[Any, Field(description="GraphQL: UpdateTaskRetainedStatusInput!")],
             customer_slug: Annotated[str | None, Field(default=None, description="Override the x-reliaquest-customer (OpCo) header.")] = None,
@@ -199,7 +199,7 @@ def register(mcp: FastMCP, *, read_only: bool) -> None:
             return await execute_operation(_DOC["updateTaskRetainedStatus"], {"input": input}, customer_slug=customer_slug)
 
         # updateTaskState (mutation) — GraphQL operation, tool name "update_task_state"
-        @mcp.tool(name="update_task_state", description="Tasks \u00b7 mutation updateTaskState. Variables: after, filter, first, order, input. Example variables: {\"after\":\"T18w\",\"filter\":{\"created\":{\"earliest\":\"2026-05-01T00:00:00.000Z\",\"latest\":\"2026-05-01T00:00:00.000Z\"},\"types\":[\"PUBLIC\"]},\"first\":10,\"order\":{\"direction\":\"ASC\",\"orderBy\":\"CREATED_AT\"},\"input\":{\"newState\":\"CANCELLED\",\"taskId\":\"<ID HERE>\"}}", annotations={"readOnlyHint": False, "destructiveHint": True})
+        @mcp.tool(name="update_task_state", description="Tasks \u00b7 mutation updateTaskState. Variables: after, filter, first, order, input. Example variables: {\"input\":{\"newState\":\"CANCELLED\",\"taskId\":\"<ID HERE>\"},\"after\":\"T18w\",\"filter\":{\"created\":{\"earliest\":\"2026-05-01T00:00:00.000Z\",\"latest\":\"2026-05-01T00:00:00.000Z\"},\"types\":[\"PUBLIC\"]},\"first\":10,\"order\":{\"direction\":\"ASC\",\"orderBy\":\"CREATED_AT\"}}", annotations={"readOnlyHint": False, "destructiveHint": True})
         async def update_task_state(
             input: Annotated[Any, Field(description="GraphQL: UpdateTaskStateInput!")],
             after: Annotated[str | None, Field(default=None, description="GraphQL: String")] = None,
