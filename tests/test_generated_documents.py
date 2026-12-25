@@ -102,13 +102,30 @@ def test_every_declared_variable_is_used_and_passed():
             )
 
 
-def test_complete_examples_name_only_accepted_arguments():
-    # A cut example ("...") does not parse; those are only fixed by regenerating.
+def test_examples_name_accepted_arguments_and_cut_ones_keep_the_required():
     for tool in asyncio.run(_tools()):
         example = tool.description.partition(" Example variables: ")[2].partition(" NOTE:")[0]
-        if example and not example.endswith("..."):
+        if not example:
+            continue
+        if example.endswith("..."):
+            missing = set(tool.parameters.get("required", [])) - set(_cut_keys(example))
+            assert not missing, f"{tool.name}: cut example lacks {missing}"
+        else:
             unknown = set(json.loads(example)) - set(tool.parameters["properties"])
             assert not unknown, f"{tool.name}: {unknown}"
+
+
+def _cut_keys(example):
+    """Top-level keys of a JSON object that was cut off."""
+    decode, pos = json.JSONDecoder().raw_decode, 1
+    try:
+        while True:
+            key, pos = decode(example, pos)
+            yield key
+            _, pos = decode(example, pos + 1)  # skip ":", then the value
+            pos += 1  # skip ","
+    except ValueError:
+        return
 
 
 async def _tools():

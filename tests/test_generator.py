@@ -308,3 +308,4 @@ def test_example_shows_only_accepted_variables_required_first():
     assert gen._example_snippet(example, decls).startswith('{"id":"1","filter":"fff')
     assert gen._example_snippet(example, [("id", "ID!", True)]) == '{"id":"1"}'
     assert gen._example_snippet(example, []) == ""
+    assert gen._example_snippet("null", decls) == gen._example_snippet("5", decls) == ""

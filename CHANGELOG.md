@@ -32,6 +32,7 @@
 - MCP clients are now told this package's version. Before, they were told the version of FastMCP.
 - The example variables in tool descriptions no longer show arguments the tool rejects (`retain_incident`,
   `release_incident`, `unresolve_incident`, `update_task_retained_status`).
+- Example variables that are cut short now start with the required arguments (26 tools, such as `create_user`).
 
 ## [0.2.0] - 2026-12-24
 

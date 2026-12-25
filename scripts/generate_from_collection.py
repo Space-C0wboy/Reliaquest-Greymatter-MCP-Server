@@ -674,6 +674,8 @@ def _example_snippet(example: str, decls: list[tuple[str, str, bool]]) -> str:
         obj = json.loads(example)
     except (ValueError, TypeError):
         return ""  # not valid JSON -> just omit the example rather than emitting garbage
+    if not isinstance(obj, dict):
+        return ""
     required = {name: req for name, _type, req in decls}
     names = sorted((k for k in obj if k in required), key=lambda k: not required[k])
     obj = {name: obj[name] for name in names}
