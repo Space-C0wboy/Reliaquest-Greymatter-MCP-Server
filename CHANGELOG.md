@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-25
+
 ### Changed
 - httpx is now capped below 0.29, the newest line the tests can run on (`pytest-httpx` pins 0.27 or 0.28). Dependabot
   skips 0.29 and later until then.
