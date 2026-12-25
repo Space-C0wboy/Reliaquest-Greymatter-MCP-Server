@@ -270,3 +270,11 @@ async def test_our_own_key_is_blanked_however_it_is_encoded(httpx_mock, status, 
             shown = f"{e} {e.body}"
     assert key not in shown
     assert "[redacted]" in shown
+
+
+@pytest.mark.parametrize("body", [{}, {"message": "maintenance"}, [], "maintenance"])
+async def test_a_reply_without_data_is_an_error(httpx_mock, body):
+    httpx_mock.add_response(json=body)
+    async with GreyMatterClient(_cfg()) as client:
+        with pytest.raises(GreyMatterAPIError, match="no data.*may have been applied"):
+            await client.execute("mutation m { x }", retryable=False)

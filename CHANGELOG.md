@@ -7,6 +7,9 @@
   skips 0.29 and later until then.
 
 ### Fixed
+- A reply with HTTP 200 but no `data` (for example a maintenance notice) is now an error. Before, it looked like an
+  empty success, even for a write. An `errors` value that is not a list of objects now shows its message instead of
+  crashing.
 - `graphql_query` sends your variables as written. Before, it dropped a top-level `null` and turned a text holding
   JSON into a list or object. Give objects and lists as JSON values: JSON text is no longer converted for this tool.
 - `graphql_query` refuses `createApiKey` and `generatePasswordLink` before sending anything. In 0.2.0 it ran them and hid

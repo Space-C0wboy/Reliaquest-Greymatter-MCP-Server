@@ -226,8 +226,7 @@ class GreyMatterClient:
                 may have run it anyway, the error text says so.
 
         Returns:
-            The ``data`` object from a successful GraphQL response (or, in the
-            unusual case of a non-dict JSON body, the parsed body as-is).
+            The ``data`` object from a successful GraphQL response.
 
         Raises:
             GreyMatterGraphQLError: When the response body carries a GraphQL
@@ -237,8 +236,8 @@ class GreyMatterClient:
                 line — which is exactly WHY we always parse and inspect the
                 body instead of trusting the status code alone.
             GreyMatterAPIError: On HTTP ``>= 400`` responses, on a network
-                failure that exhausts all retries, or on an undecodable
-                (non-JSON) body.
+                failure that exhausts all retries, on an undecodable
+                (non-JSON) body, or on a reply with neither ``errors`` nor ``data``.
 
         Transient failures (network errors and retryable ``429``/``5xx``
         statuses) are retried up to ``_MAX_RETRIES`` times using exponential
@@ -349,8 +348,17 @@ class GreyMatterClient:
                 # a write can succeed and a failing response field then blank the whole reply.
                 hint = _MAYBE_APPLIED if not retryable and "data" in parsed else ""
                 raise GreyMatterGraphQLError(errors, data=parsed.get("data"), hint=hint)
+            # No `data` key (a maintenance notice, say) is no sign that anything ran.
+            if not isinstance(parsed, dict) or "data" not in parsed:
+                body = redact(parsed)
+                raise GreyMatterAPIError(
+                    response.status_code,
+                    f"Reply had no data: {str(body)[:_MAX_ERROR_TEXT]}"
+                    f"{'' if retryable else f'.{_MAYBE_APPLIED}'}",
+                    body,
+                )
             # Success: hand back just the `data` payload callers care about.
-            return parsed.get("data") if isinstance(parsed, dict) else parsed
+            return parsed["data"]
 
         # Unreachable in practice: the loop always either returns or raises on
         # its final iteration. Kept as a defensive guard / for type narrowing.
