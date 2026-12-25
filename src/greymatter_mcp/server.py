@@ -19,6 +19,7 @@ import sys
 
 from fastmcp import FastMCP
 
+from . import __version__
 from .client import shutdown_client
 from .config import ConfigError, get_config
 from .tools import register_all
@@ -66,6 +67,7 @@ def build_server() -> FastMCP:
     # rate_limit tool's limits, and read-only mode behavior).
     mcp = FastMCP(
         name="greymatter-mcp",
+        version=__version__,  # FastMCP would report its own
         instructions=(
             "MCP server for the ReliaQuest GreyMatter GraphQL API. Tools are grouped "
             "by domain (incidents, tasks, detections, playbooks, cases, DRP alerts, "

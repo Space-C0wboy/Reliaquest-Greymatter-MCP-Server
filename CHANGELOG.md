@@ -29,6 +29,7 @@
   `assign_drp_alerts`, `unassign_drp_alerts`, `watch_drp_alerts`, `un_watch_drp_alerts`, `bulk_update_drp_alert_state` and
   `bulk_add_drp_alert_comment` refuse a missing or blank filter, and `delete_api_keys` now requires `user`.
   `graphql_query` applies the same check, so for these operations it needs the target in its variables, not inline.
+- MCP clients are now told this package's version. Before, they were told the version of FastMCP.
 
 ## [0.2.0] - 2026-12-24
 
