@@ -1,6 +1,10 @@
 """Guards against known vendor-collection typos resurfacing in generated documents."""
 
+import asyncio
+import json
 import re
+
+from fastmcp import FastMCP
 
 from greymatter_mcp.tools._generated import GENERATED_MODULES
 
@@ -96,3 +100,19 @@ def test_every_declared_variable_is_used_and_passed():
             assert sorted(passed) == sorted(declared), (
                 f"{module.__name__}.{op_name}: passes {passed}, declares {declared}"
             )
+
+
+def test_complete_examples_name_only_accepted_arguments():
+    # A cut example ("...") does not parse; those are only fixed by regenerating.
+    for tool in asyncio.run(_tools()):
+        example = tool.description.partition(" Example variables: ")[2].partition(" NOTE:")[0]
+        if example and not example.endswith("..."):
+            unknown = set(json.loads(example)) - set(tool.parameters["properties"])
+            assert not unknown, f"{tool.name}: {unknown}"
+
+
+async def _tools():
+    mcp = FastMCP()
+    for module in GENERATED_MODULES:
+        module.register(mcp, read_only=False)
+    return await mcp.list_tools()

@@ -81,7 +81,7 @@ def register(mcp: FastMCP, *, read_only: bool) -> None:
         return await execute_operation(_DOC["accessGroups"], {"after": after, "filter": filter, "first": first, "notFilter": notFilter, "order": order}, customer_slug=customer_slug)
 
     # permissions (query) — GraphQL operation, tool name "permissions"
-    @mcp.tool(name="permissions", description="Access Groups \u00b7 query permissions. Example variables: {}", annotations={"readOnlyHint": True})
+    @mcp.tool(name="permissions", description="Access Groups \u00b7 query permissions.", annotations={"readOnlyHint": True})
     async def permissions(
         customer_slug: Annotated[str | None, Field(default=None, description="Override the x-reliaquest-customer (OpCo) header.")] = None,
     ) -> Any:

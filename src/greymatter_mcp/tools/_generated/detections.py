@@ -65,7 +65,7 @@ def register(mcp: FastMCP, *, read_only: bool) -> None:
         return await execute_operation(_DOC["customerDetectionActivityLogEntries"], {"after": after, "filter": filter, "first": first, "order": order}, customer_slug=customer_slug)
 
     # customerDetectionActivityLogEntry (query) — GraphQL operation, tool name "customer_detection_activity_log_entry"
-    @mcp.tool(name="customer_detection_activity_log_entry", description="Detections \u00b7 query customerDetectionActivityLogEntry. Variables: after, filter, first, order, id. Example variables: {\"after\":\"T18w\",\"filter\":{\"types\":[\"PUBLIC\"],\"user\":\"<ID HERE>\"},\"first\":10,\"order\":{\"direction\":\"ASC\",\"orderBy\":\"CREATED_AT\"},\"id\":\"<ID HERE>\"}", annotations={"readOnlyHint": True})
+    @mcp.tool(name="customer_detection_activity_log_entry", description="Detections \u00b7 query customerDetectionActivityLogEntry. Variables: after, filter, first, order, id. Example variables: {\"id\":\"<ID HERE>\",\"after\":\"T18w\",\"filter\":{\"types\":[\"PUBLIC\"],\"user\":\"<ID HERE>\"},\"first\":10,\"order\":{\"direction\":\"ASC\",\"orderBy\":\"CREATED_AT\"}}", annotations={"readOnlyHint": True})
     async def customer_detection_activity_log_entry(
         id: Annotated[str, Field(description="GraphQL: ID!")],
         after: Annotated[str | None, Field(default=None, description="GraphQL: String")] = None,

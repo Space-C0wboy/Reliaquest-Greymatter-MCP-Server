@@ -651,12 +651,13 @@ def register(mcp: FastMCP, *, read_only: bool) -> None:
 '''
 
 
-def _example_snippet(example: str) -> str:
+def _example_snippet(example: str, decls: list[tuple[str, str, bool]]) -> str:
     """Turn Postman's example-variables JSON into a compact one-line snippet for a tool desc.
 
     Args:
         example: The raw "variables" string from the Postman request (may be empty or
             invalid JSON).
+        decls: The operation's variables after pruning, as (name, type, required).
 
     Returns:
         A compact JSON string (no spaces) capped at 300 chars, or "" if there's nothing
@@ -664,6 +665,8 @@ def _example_snippet(example: str) -> str:
 
     Why: showing a real example payload in the tool description helps the model fill in
     complex input objects correctly. We compact and truncate so it stays a single short line.
+    Postman's variables predate pruning, so keys the tool no longer accepts are dropped, and
+    required ones go first so the cut cannot remove them before the optional ones.
     """
     if not example:
         return ""
@@ -671,6 +674,11 @@ def _example_snippet(example: str) -> str:
         obj = json.loads(example)
     except (ValueError, TypeError):
         return ""  # not valid JSON -> just omit the example rather than emitting garbage
+    required = {name: req for name, _type, req in decls}
+    names = sorted((k for k in obj if k in required), key=lambda k: not required[k])
+    obj = {name: obj[name] for name in names}
+    if not obj:
+        return ""
     compact = json.dumps(obj, separators=(",", ":"))  # drop whitespace for compactness
     if len(compact) > 300:
         compact = compact[:297] + "..."  # truncate overly long examples
@@ -701,7 +709,7 @@ def _emit_tool(op: dict) -> str:
     """
     name = tool_name(op["op_name"])
     decls = parse_variable_decls(op["sig"])
-    example = _example_snippet(op["example"])
+    example = _example_snippet(op["example"], decls)
     # Description: prefer the curated OVERRIDES text; otherwise a terse "<folder> · <kind> <op>".
     base = OVERRIDES.get(op["op_name"]) or f"{op['folder']} · {op['kind']} {op['op_name']}."
     desc = base

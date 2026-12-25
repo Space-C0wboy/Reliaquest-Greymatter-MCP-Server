@@ -118,7 +118,7 @@ def register(mcp: FastMCP, *, read_only: bool) -> None:
         return await execute_operation(_DOC["playbookRuns"], {"after": after, "filter": filter, "first": first, "orderBy": orderBy}, customer_slug=customer_slug)
 
     # playbooks (query) — GraphQL operation, tool name "playbooks"
-    @mcp.tool(name="playbooks", description="Playbooks \u00b7 query playbooks. Example variables: {} NOTE: `supportedTechnologies` is omitted from this query as a workaround for a GreyMatter server-side error; request it via graphql_query if you need it.", annotations={"readOnlyHint": True})
+    @mcp.tool(name="playbooks", description="Playbooks \u00b7 query playbooks. NOTE: `supportedTechnologies` is omitted from this query as a workaround for a GreyMatter server-side error; request it via graphql_query if you need it.", annotations={"readOnlyHint": True})
     async def playbooks(
         customer_slug: Annotated[str | None, Field(default=None, description="Override the x-reliaquest-customer (OpCo) header.")] = None,
     ) -> Any:

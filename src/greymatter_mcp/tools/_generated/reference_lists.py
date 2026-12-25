@@ -122,7 +122,7 @@ def register(mcp: FastMCP, *, read_only: bool) -> None:
             return await execute_operation(_DOC["createReferenceListRow"], {"input": input}, customer_slug=customer_slug)
 
         # deleteReferenceList (mutation) — GraphQL operation, tool name "delete_reference_list"
-        @mcp.tool(name="delete_reference_list", description="Reference Lists \u00b7 mutation deleteReferenceList. Variables: after, columnSelector, filter, first, order, id. Example variables: {\"after\":\"T18w\",\"columnSelector\":{\"columns\":[\"<ID HERE>\"],\"linkedFields\":[\"\"]},\"filter\":{\"listConditions\":{\"caseInsensitive\":true,\"column\":\"<ID HERE>\",\"values\":[\"\"]},\"operator\":\"AND\",\"search\":\"\"},\"first\":10,\"order\":{\"direction\":\"ASC\",\"orderBy\":\"CREATED_AT\"},\"id\":\"<ID HERE>\"}", annotations={"readOnlyHint": False, "destructiveHint": True})
+        @mcp.tool(name="delete_reference_list", description="Reference Lists \u00b7 mutation deleteReferenceList. Variables: after, columnSelector, filter, first, order, id. Example variables: {\"id\":\"<ID HERE>\",\"after\":\"T18w\",\"columnSelector\":{\"columns\":[\"<ID HERE>\"],\"linkedFields\":[\"\"]},\"filter\":{\"listConditions\":{\"caseInsensitive\":true,\"column\":\"<ID HERE>\",\"values\":[\"\"]},\"operator\":\"AND\",\"search\":\"\"},\"first\":10,\"order\":{\"direction\":\"ASC\",\"orderBy\":\"CREATED_AT\"}}", annotations={"readOnlyHint": False, "destructiveHint": True})
         async def delete_reference_list(
             id: Annotated[str, Field(description="GraphQL: ID!")],
             after: Annotated[str | None, Field(default=None, description="GraphQL: String")] = None,
