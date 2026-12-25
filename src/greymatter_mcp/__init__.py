@@ -19,4 +19,4 @@ package version, which is reported to MCP clients during the handshake.
 """
 
 # The only place the version is written: the build reads it from here (pyproject.toml).
-__version__ = "0.2.0"
+__version__ = "0.3.0"
